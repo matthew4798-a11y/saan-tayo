@@ -14,6 +14,8 @@
 // address:  used for the map links
 // guide:    the list the place came from; leave it out for your own picks
 // closed:   optional, days the place is listed as closed
+// photo:    optional, a picture you may use, such as "photos/ember.jpg"; without one, a drawing is shown
+// credit:   optional, the line under the photo, such as "Photo: Ember"
 //
 // BARS use the same location, who, vibe, near, address and guide fields, plus "style" for the
 // words shown. No bar prices were found, so the budget question covers dinner only.

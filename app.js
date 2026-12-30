@@ -157,7 +157,7 @@ function drawResult() {
     <h2 class="sr" tabindex="-1">Your plan for tonight</h2>
     ${note}
     <ol class="plan">
-      <li class="stop dinner">
+      <li class="stop dinner">${picture(top)}
         <p class="when">Dinner, around 7 PM</p>
         <h3>${esc(top.name)}</h3>
         <p class="facts">${facts(top)}</p>${extra(top)}
@@ -165,7 +165,7 @@ function drawResult() {
         <div class="act"><a class="map" data-like="dinner" href="${esc(mapLink(top))}" target="_blank" rel="noopener" aria-label="Map of ${esc(top.name)}">Map</a>
         ${ranked.length > 1 ? `<button class="quiet" data-do="again">Another restaurant</button>` : ""}</div>
       </li>
-      ${bar ? `<li class="stop bar">
+      ${bar ? `<li class="stop bar">${picture(bar)}
         <p class="when">Then drinks, around 9 PM</p>
         <h3>${esc(bar.name)}</h3>
         <p class="facts">${esc(bar.location)}, ${esc(bar.style)}</p>${extra(bar)}

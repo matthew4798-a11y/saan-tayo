@@ -1,46 +1,46 @@
 // The questions, in order. "key" matches a field in places.js. "say" is what each button shows:
 // the big words, then the plain meaning. Change the wording freely, but keep "options" as it is.
-// The ones marked "topping" are optional: people can skip them and go straight to the plan.
+// The one marked "topping" is optional: people can skip it and go straight to the plan.
+// The meal isn't asked. It is guessed from the time in Manila, and can be changed at the top of the page.
+const MEALS = ["Breakfast", "Lunch", "Dinner"];
+const manilaHour = () => +new Date().toLocaleString("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Manila" });
+const guessMeal = (hour = manilaHour()) => hour >= 4 && hour < 10 ? "Breakfast" : hour >= 10 && hour < 14 ? "Lunch" : "Dinner";
 const day = (a) => a.meal !== "Dinner";
 // Someone going solo sees "Main character" in place of "Date night". Couples get a fourth plot, "Kilig night".
 // Groups also get "Boys night out" and "Titas of Manila". Clients get their own set. A plot left empty in "say" is not offered.
 const solo = (a) => a.who === "Solo";
 const QUESTIONS = [
-  { key: "meal", label: "Meal", ask: () => "What are we feeding you?", options: ["Breakfast", "Lunch", "Dinner"],
-    say: () => [["Breakfast", "Gising na!"], ["Lunch", "Tanghalian time"], ["Dinner", "Plus a bar after"]] },
-  { key: "location", label: "Location", ask: () => "Okay, saan tayo?", options: ["Makati", "BGC", "Alabang", "Quezon City", "Anywhere"],
+  { key: "location", label: "Location", ask: () => "Saan tayo?", options: ["Makati", "BGC", "Alabang", "Quezon City", "Anywhere"],
     say: () => [["Makati"], ["BGC"], ["Alabang"], ["Quezon City"], ["Kahit saan", "Anywhere"]] },
-  { key: "budget", label: "Budget", ask: () => "How's your wallet feeling?", options: [1, 2, 3],
-    say: () => [["Petsa de peligro", "₱ under ₱500 each"], ["Doing okay", "₱₱ ₱500 to ₱1,000 each"], ["Kaka-sweldo lang", "₱₱₱ over ₱1,000 each"]] },
-  { key: "who", label: "Who's going", ask: () => "Who's coming with?", options: ["Solo", "Group", "Couple", "Clients"],
-    say: () => [["Just me", "Solo"], ["The barkada", "Group"], ["Me and my person", "Couple"], ["Clients", "Strictly business"]] },
-  { key: "choice", label: "Cuisine", ask: () => "What is your tummy asking for?", options: ["Filipino", "Japanese", "Other Asian", "Western", "Surprise me"],
-    say: () => [["Filipino"], ["Japanese"], ["Other Asian"], ["Western"], ["Ikaw bahala", "Surprise me"]] },
-  { key: "vibe", label: "Vibe", ask: () => "So what's the plot?", options: ["Date night", "Client meeting", "Night out", "Kilig night", "Close the deal", "Boys night out", "Titas of Manila"],
+  { key: "who", label: "Who's going", ask: () => "Sino kasama?", options: ["Solo", "Group", "Couple", "Clients"],
+    say: () => [["Just me", "Solo"], ["The barkada", "Group"], ["My person", "Couple"], ["Clients", "Strictly business"]] },
+  { key: "vibe", label: "Vibe", ask: () => "What's the plot?", options: ["Date night", "Client meeting", "Night out", "Kilig night", "Close the deal", "Boys night out", "Titas of Manila"],
     say: (a) => a.who === "Clients"
       ? [null, ["Good impression", "Client meeting"], ["Loosen the tie", day(a) ? "A relaxed hangout" : "Night out"], null, ["Close the deal", "Quiet enough to talk"]]
       : [solo(a) ? [day(a) ? "Main character moment" : "Main character night", "A date with yourself"] : ["Holding hands", day(a) ? "A date" : "Date night"],
         ["Best behavior", "Client meeting"], day(a) ? ["Good chika", "A fun hangout"] : ["Walang uwian", "Night out"],
         a.who === "Couple" && [day(a) ? "Kilig date" : "Kilig night", "Butterflies for two"], null,
         a.who === "Group" && [day(a) ? "Boys day out" : "Boys night out", "Loud and hungry"], a.who === "Group" && ["Titas of Manila", "Good food, better chismis"]] },
-  { key: "day", label: "Your day", topping: true, ask: (a) => (a.meal === "Breakfast" ? "How did you wake up?" : "How's your day, really?"), options: ["Rough", "Okay", "Great"],
+  { key: "budget", label: "Budget", ask: () => "Kumusta wallet?", options: [1, 2, 3],
+    say: () => [["Petsa de peligro", "₱ under ₱500 each"], ["Doing okay", "₱₱ ₱500 to ₱1,000 each"], ["Kaka-sweldo lang", "₱₱₱ over ₱1,000 each"]] },
+  { key: "choice", label: "Cuisine", ask: () => "Ano'ng cravings?", options: ["Filipino", "Japanese", "Other Asian", "Western", "Surprise me"],
+    say: () => [["Filipino"], ["Japanese"], ["Other Asian"], ["Western"], ["Ikaw bahala", "Surprise me"]] },
+  { key: "day", label: "Your day", topping: true, ask: () => "How's your day, really?", options: ["Rough", "Okay", "Great"],
     say: () => [["Don't ask", "Rough"], ["Keri lang", "Okay"], ["Nailed it", "Great"]] },
-  { key: "mood", label: "Occasion", topping: true, ask: () => "What are we eating for?", options: ["Celebrating", "Unwinding", "Just hungry"],
-    say: () => [["Deserve ko 'to", "Celebrating"], ["Hinga muna", "Unwinding"], ["Gutom lang", "Just hungry"]] },
-  { key: "noise", label: "Noise", topping: true, ask: () => "How loud are we going?", options: ["Quiet", "Lively", "Either"],
-    say: () => [["Bulong lang", "Cozy and quiet"], ["Sigawan na", "Loud and lively"], ["Kahit ano", "Either is fine"]] },
-  { key: "food", label: "Food mood", topping: true, ask: () => "Comfort food or plot twist?", options: ["Comfort", "New", "Either"],
-    say: () => [["Hug on a plate", "Comfort food"], ["Plot twist", "Something new"], ["Kahit ano", "Either is fine"]] },
 ];
 const MAIN = QUESTIONS.filter((q) => !q.topping).length;
 // Words written beside the glass.
-const TAGS = { Clients: "Clients", Rough: "Rough day", Okay: "Okay day", Great: "Great day", Comfort: "Comfort food", New: "Plot twist", Either: "" };
+const TAGS = { Clients: "Clients", Rough: "Rough day", Okay: "Okay day", Great: "Great day" };
 const PESOS = { 1: "Under ₱500", 2: "₱500 to ₱1,000", 3: "Over ₱1,000" };
 const SIGNS = { 1: "₱", 2: "₱₱", 3: "₱₱₱", 4: "₱₱₱₱" };
 const POINTS = { choice: 3, who: 2, vibe: 2 };
 const BAR_POINTS = { vibe: 3, who: 2, near: 2 };
-// The toppings add up to 1 point, so they choose between places that fit the main answers equally well.
-const MOOD_POINTS = { noise: 0.3, food: 0.3, mood: 0.25, day: 0.15 };
+// The day question is worth up to 1 point, so it chooses between places that fit the main answers equally well.
+// A rough day leans to comfort food and places to unwind, a great one to a treat or something new.
+const DAY_POINTS = {
+  Rough: [["food", "Comfort", 0.5, "comfort food"], ["mood", "Unwinding", 0.5, "unwinding"]],
+  Great: [["mood", "Celebrating", 0.6, "celebrating"], ["food", "New", 0.4, "trying something new"]],
+};
 const LISTED = 1;         // for a café an editor or a community picked, over one from a directory
 const NEAR_BUDGET = 0.1;  // per price level below the budget, so ₱₱₱ leans to ₱₱₱ places
 const TIE = 0.05;         // a little chance, so equal places take turns
@@ -66,10 +66,9 @@ function score(place, a) {
   return points;
 }
 
-// How well a place suits the toppings. A rough day leans to places for unwinding, a great one to celebrating.
-const DAY_MOOD = { Rough: "Unwinding", Great: "Celebrating" };
-const suits = (p, a, key) => key === "day" ? p.mood.includes(DAY_MOOD[a.day]) : (p[key] || []).includes(a[key]);
-const moodScore = (p, a) => Object.keys(MOOD_POINTS).reduce((sum, k) => sum + (suits(p, a, k) ? MOOD_POINTS[k] : 0), 0);
+// What a place offers for the kind of day someone is having.
+const suits = (p, a) => (DAY_POINTS[a.day] || []).filter(([key, value]) => (p[key] || []).includes(value));
+const moodScore = (p, a) => suits(p, a).reduce((sum, [, , points]) => sum + points, 0);
 
 // Location, budget and meal are strict; the rest is points. Between places that match the answers
 // equally well, the budget chosen and what the site has learned (learn.js) decide, then chance.
@@ -105,6 +104,12 @@ function rankBars(dinner, a, on = today()) {
     .map((x) => x.bar);
 }
 
+// Suggested times. Someone who opens the site in the middle of a meal is told to go now.
+const TIMES = { Breakfast: [9, 11, "around 9 AM", "around 11 AM"], Lunch: [12, 14, "around 12 NN", "around 2 PM"], Dinner: [19, 21, "around 7 PM", "around 9 PM"] };
+const goNow = (a, hour = manilaHour()) => hour >= TIMES[a.meal][0] && hour < TIMES[a.meal][1];
+const lateNight = (a, hour = manilaHour()) => a.meal === "Dinner" && (hour >= 21 || hour < 4);
+const times = (a) => goNow(a) ? ["now", "about two hours later"] : lateNight(a) ? ["if the kitchen is still open", "after dinner"] : TIMES[a.meal].slice(2);
+
 // ---------- The side quest ----------
 // Couples on a date also get an art gallery in the same area. It must be open for an hour from the time shown.
 const QUEST_AT = { Breakfast: 12.5, Lunch: 15.5, Dinner: 16 };
@@ -116,7 +121,6 @@ const MISSIONS = [
   "Choose one artwork and tell its whole backstory. Lying is allowed.",
 ];
 const onDate = (a) => a.who === "Couple" && ["Date night", "Kilig night"].includes(a.vibe);
-const manilaHour = () => +new Date().toLocaleString("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Manila" });
 const tooLate = (a, hour = manilaHour()) => hour >= Math.floor(QUEST_AT[a.meal]) + 1;
 function rankGalleries(meal, bar, a, on = today(), late = tooLate(a)) {
   const at = QUEST_AT[a.meal];
@@ -133,7 +137,7 @@ function drawQuest(meal) {
   if (!g) return "";
   const late = tooLate(answers);
   const time = `around ${answers.meal === "Breakfast" ? "12:30 PM" : clock(QUEST_AT[answers.meal])}`;
-  const when = late ? `Next time, go ${time}` : answers.meal === "Dinner" ? `Before dinner, ${time}` : `After coffee, ${time}`;
+  const when = late ? `Next time, go ${time}` : answers.meal === "Dinner" ? `Before dinner, ${time}` : goNow(answers) ? "After coffee" : `After coffee, ${time}`;
   return `<section class="quest">${picture({ ...g, art: "frame" })}
     <p class="when">Side quest for two</p>
     <h3>${esc(g.name)}</h3>
@@ -149,12 +153,10 @@ function drawQuest(meal) {
 
 const COMPANY = { Solo: "going solo", Group: "a group", Couple: "a couple", Clients: "clients" };
 const vibeWords = (a) => ({ "Date night": solo(a) ? `a main character ${day(a) ? "moment" : "night"}` : day(a) ? "a date" : "date night", "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out", "Kilig night": day(a) ? "a kilig date" : "a kilig night", "Close the deal": "closing the deal", "Boys night out": day(a) ? "a boys day out" : "a boys night out", "Titas of Manila": "the Titas of Manila" })[a.vibe];
-const MOODS = { Rough: "a rough day", Great: "a great day", Celebrating: "celebrating", Unwinding: "unwinding", "Just hungry": "a quick hunger fix", Quiet: "keeping it quiet", Lively: "getting loud", Comfort: "comfort food", New: "trying something new" };
 const join = (w, last) => (w.length > 1 ? w.slice(0, -1).join(", ") + ` ${last} ` + w[w.length - 1] : w[0]);
 
-// The toppings a place suits, in one short sentence.
 function moodReason(p, a) {
-  const hits = Object.keys(MOOD_POINTS).filter((k) => a[k] && suits(p, a, k)).map((k) => MOODS[a[k]]);
+  const hits = suits(p, a).map(([, , , words]) => words);
   return hits.length ? ` Also good for ${join(hits, "and")}.` : "";
 }
 
@@ -211,7 +213,13 @@ let widened = false; // true once we look outside the chosen location
 try { answers = JSON.parse(sessionStorage.getItem("answers")) || {}; } catch {}
 for (const q of QUESTIONS) if (!q.options.includes(answers[q.key]) || !q.say(answers)[q.options.indexOf(answers[q.key])]) delete answers[q.key];
 
-// "skip" is set when someone goes to the plan without the toppings.
+// The guess follows the clock until someone picks a meal or gets a plan.
+function setMeal() {
+  if (!MEALS.includes(answers.meal) || (answers.guessed && !answers.seen)) { answers.meal = guessMeal(); answers.guessed = true; }
+}
+setMeal();
+
+// "skip" is set when someone goes to the plan without the topping.
 const nextOpen = () => { const i = QUESTIONS.findIndex((q) => !(q.key in answers) && !(q.topping && answers.skip)); return i < 0 ? QUESTIONS.length : i; };
 
 function findPlaces() {
@@ -317,10 +325,12 @@ function drawGlass() {
   const done = QUESTIONS.filter((q) => q.key in answers);
   const finished = step === QUESTIONS.length && reveal !== "mix" && reveal !== "roll";
   const added = done.length > lastCount;
-  $("glass").innerHTML = glassSvg(done.map((q) => ({ key: q.key, value: answers[q.key], text: q.key === "budget" ? SIGNS[answers.budget] : q.key === "vibe" && mainCharacter(answers) ? "Main character" : q.key === "vibe" && q.options.indexOf(answers.vibe) > 2 ? q.say(answers)[q.options.indexOf(answers.vibe)][0] : TAGS[answers[q.key]] ?? q.say(answers)[q.options.indexOf(answers[q.key])].slice(-1)[0] })), added, reveal === "mix" ? mixes : reveal === "roll" ? 3 : -1, finished)
+  $("meal").innerHTML = MEALS.map((m) => `<button data-meal="${m}" aria-pressed="${m === answers.meal}">${m}</button>`).join("");
+  $("glass").innerHTML = glassSvg(done.length ? answers.meal : "", done.map((q) => ({ key: q.key, value: answers[q.key], text: q.key === "budget" ? SIGNS[answers.budget] : q.key === "vibe" && mainCharacter(answers) ? "Main character" : q.key === "vibe" && q.options.indexOf(answers.vibe) > 2 ? q.say(answers)[q.options.indexOf(answers.vibe)][0] : TAGS[answers[q.key]] ?? q.say(answers)[q.options.indexOf(answers[q.key])].slice(-1)[0] })), added, reveal === "mix" ? mixes : reveal === "roll" ? 3 : -1, finished)
     + (step === 0 && !done.length ? `<div class="opening">${OPENING.map((l) => chatLine(l)).join("")}<p class="mine">Ako na ang bahala!</p></div>` : "");
   if (added) { wobble(); plink(done.length - 1); }
-  document.body.dataset.meal = answers.meal || "";
+  document.body.dataset.meal = answers.meal;
+  document.body.classList.toggle("started", step > 0);
   document.body.classList.toggle("done", finished);
   document.body.classList.toggle("fresh-plan", finished && landed);
   document.body.classList.toggle("rolling", reveal === "roll");
@@ -334,7 +344,7 @@ function drawQuestion() {
   const ask = q.ask(answers), say = q.say(answers);
   $("panel").innerHTML = `
     ${said ? chatLine(said) : ""}
-    ${step === MAIN ? `<p class="lead">Your glass is full. Toppings?</p>` : ""}
+    ${step === MAIN ? `<p class="lead">Your glass is full. One topping?</p>` : ""}
     <h2 tabindex="-1" aria-label="Question ${step + 1} of ${QUESTIONS.length}. ${esc(ask)}">${esc(ask)}</h2>
     <div class="choices">${q.options.map((o, i) => !say[i] ? "" : `
       <button style="--i:${i}" data-choose="${i}" aria-pressed="${answers[q.key] === o}">${esc(say[i][0])}${say[i][1] ? `<small>${esc(say[i][1])}</small>` : ""}</button>`).join("")}
@@ -358,7 +368,7 @@ function drawResult() {
     note = `<p class="note">Only ${local} ${local === 1 ? "place" : "places"} on the list in ${esc(answers.location)} ${local === 1 ? "fits" : "fit"} your budget.<br><button data-do="widen">Include other areas</button></p>`;
   }
   const bar = bars[barAt];
-  const times = { Breakfast: ["Breakfast, around 9 AM", "Then coffee or a treat, around 11 AM"], Lunch: ["Lunch, around 12 NN", "Then coffee or a treat, around 2 PM"], Dinner: ["Dinner, around 7 PM", "Then drinks, around 9 PM"] }[answers.meal];
+  const at = times(answers);
   const unsure = (p) => answers.meal === "Lunch" && !p.meals ? `<p class="facts">Lunch hours not confirmed, so check first</p>` : "";
   $("panel").innerHTML = `
     <h2 class="sr" tabindex="-1">Your ${meal} plan</h2>
@@ -367,7 +377,7 @@ function drawResult() {
     ${note}
     <ol class="plan">
       <li class="stop dinner">${picture(top)}
-        <p class="when">${times[0]}</p>
+        <p class="when">${answers.meal}, ${at[0]}</p>
         <h3>${esc(top.name)}</h3>
         <p class="facts">${facts(top)}</p>${extra(top)}${unsure(top)}
         <p class="why">${esc(reason(top, answers))}</p>
@@ -375,11 +385,11 @@ function drawResult() {
         ${ranked.length > 1 ? `<button class="quiet" data-do="again">Another restaurant</button>` : ""}</div>
       </li>
       ${bar && reveal === "sealed" ? `<li class="stop ice">
-        <p class="when">${times[1]}</p>
+        <p class="when">Then ${morning ? "coffee or a treat" : "drinks"}, ${at[1]}</p>
         <h3>Stop two is on ice</h3>
         <p>Hint: ${esc(bar.style || bar.cuisine)}${bar.near && bar.near === top.near ? ", in the same neighborhood" : ""}.</p>
         <button class="crack" data-do="crack">Crack the ice</button></li>` : bar ? `<li class="stop bar${cracked ? " cracked" : ""}">${picture(bar, true)}
-        <p class="when">${times[1]}</p>
+        <p class="when">Then ${morning ? "coffee or a treat" : "drinks"}, ${at[1]}</p>
         <h3>${esc(bar.name)}</h3>
         <p class="facts">${esc(bar.location)}, ${esc(bar.style || bar.cuisine)}</p>${extra(bar)}
         <p class="why">${esc(barReason(bar, top, answers))}</p>
@@ -406,7 +416,7 @@ const title = (a) => `${TITLE_START[a.budget]} ${solo(a) && a.vibe === "Date nig
 // The plan as a message, for the phone's own share menu, or copied when there isn't one.
 function planText() {
   const top = ranked[first], bar = bars[barAt], g = quests[questAt];
-  const [one, two] = { Breakfast: ["Breakfast, 9 AM", "Coffee, 11 AM"], Lunch: ["Lunch, 12 NN", "Coffee, 2 PM"], Dinner: ["Dinner, 7 PM", "Drinks, 9 PM"] }[answers.meal];
+  const at = times(answers), one = `${answers.meal}, ${at[0]}`, two = `${day(answers) ? "Coffee" : "Drinks"}, ${at[1]}`;
   return [`Saan tayo? May sagot na!`, "", `${one}: ${top.name}, ${top.location}`, mapLink(top), "", `${two}: ${bar.name}, ${bar.location}`, mapLink(bar), ...(g ? ["", `Side quest: ${g.name}`, mapLink(g)] : []), "", `Tayo ang ${title(answers)}. Bawal na ang "kahit saan".`].join("\n");
 }
 async function share() {
@@ -476,6 +486,17 @@ document.querySelector("main").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   const act = b.dataset.do;
+  if (b.dataset.meal) {
+    if (b.dataset.meal === answers.meal) return;
+    answers.meal = b.dataset.meal;
+    delete answers.guessed;
+    said = oneOf(REPLIES.meal[answers.meal]);
+    if (step === QUESTIONS.length) findPlaces();
+    save();
+    draw(false);
+    $("meal").querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    return;
+  }
   if (b.dataset.choose) {
     const q = QUESTIONS[step];
     // "Kahit saan" is how groups end up at home. It gets asked twice, once.
@@ -521,7 +542,7 @@ document.querySelector("main").addEventListener("click", (e) => {
   else if (act === "forget") forgetTaste();
   else if (act === "widen") { const now = ranked[first]; widen(); first = ranked.indexOf(now); }
   else if (act === "raise") { answers.budget += 1; findPlaces(); }
-  else if (act === "restart") { answers = {}; step = 0; reveal = ""; said = null; swaps = 0; doubted = false; }
+  else if (act === "restart") { answers = {}; step = 0; reveal = ""; said = null; swaps = 0; doubted = false; setMeal(); }
   save();
   draw(!["bar", "quest", "widen", "forget", "crack", "mix"].includes(act));
   if (act === "mix") document.querySelector(".mix").focus({ preventScroll: true });

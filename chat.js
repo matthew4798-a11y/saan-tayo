@@ -9,7 +9,7 @@ const MEMBERS = {
 };
 
 // The chat before anyone decides, shown around the empty glass.
-const OPENING = [["ate", "Saan tayo?"], ["bunso", "Kahit saan"], ["tito", "Ikaw bahala"], ["tita", "Kayo, saan n'yo gusto?"]];
+const OPENING = [["ate", "Gutom na 'ko!"], ["bunso", "Kahit saan"], ["tito", "Ikaw bahala"], ["tita", "Kayo, saan n'yo gusto?"]];
 
 const REPLIES = {
   meal: {
@@ -52,9 +52,6 @@ const REPLIES = {
     "Titas of Manila": [["tita", "Finally, my people! May aircon ba?"]],
   },
   day: { Rough: [["ate", "Virtual hug. Kain na tayo."]], Okay: [["tito", "Okay na ang okay."]], Great: [["bunso", "Ate and left no crumbs."]] },
-  mood: { Celebrating: [["tita", "Congrats! Picture muna bago kain."]], Unwinding: [["ate", "Phone on silent. Deserve."]], "Just hungry": [["tito", "Walang arte. Kain."]] },
-  noise: { Quiet: [["tita", "Para rinig ang chismis."]], Lively: [["bunso", "Social battery: 100%."]], Either: [["ate", "Flexible. We love that."]] },
-  food: { Comfort: [["tita", "Parang luto ni Lola."]], New: [["bunso", "Do it for the plot."]], Either: [["tito", "Kahit ano, basta busog."]] },
 };
 const DECIDED = [["tita", "Sa wakas, may napili na!"], ["tito", "O, tara na. Ako ang driver."], ["ate", "Decided without 47 messages. Iconic."], ["bunso", "It's giving reservation."]];
 // When someone keeps asking for another place.

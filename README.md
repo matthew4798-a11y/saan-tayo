@@ -2,9 +2,10 @@
 
 A Matthew 4798 project.
 
-For people who want to go out but don't have the headspace to choose. Six quick
-questions and four optional mood ones, then one restaurant and a second stop in the same
-area: a bar after dinner, or a café after breakfast or lunch.
+For people who want to go out but don't have the headspace to choose. Five quick
+questions and one optional one, then one restaurant and a second stop in the same area:
+a bar after dinner, or a café after breakfast or lunch. The meal is guessed from the time
+in Manila and can be changed at the top of the page.
 
 - Open `index.html` in a browser to run it. There is nothing to install or build.
 - Couples on a date also get a side quest: an art gallery in the same area.

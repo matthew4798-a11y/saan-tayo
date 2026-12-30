@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saan Tayo</title>
+<meta name="claude:search" content="Saan Tayo, a dinner and drinks planner for Makati, BGC, Alabang and Quezon City. People tap through five questions on location, budget, company, cuisine and vibe, then get one restaurant and one bar after it, with map links and backups a tap away. Learns from choices made on the same device. Turquoise page with an illustrated jeepney whose windshield fills with the answers. Also: restaurant quiz, where should we eat, food decider.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="jeep" id="jeep">
+    <svg viewBox="0 0 400 336" aria-hidden="true">
+      <defs>
+        <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8f8"/><stop offset=".55" stop-color="#a9bcbf"/><stop offset="1" stop-color="#dfe8e8"/></linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d4a55"/><stop offset="1" stop-color="#0a2f3a"/></linearGradient>
+      </defs>
+      <ellipse cx="200" cy="326" rx="190" ry="9" class="shade"/>
+      <rect x="38" y="282" width="54" height="46" rx="9" fill="#10201f"/><rect x="308" y="282" width="54" height="46" rx="9" fill="#10201f"/>
+      <path d="M54 62h292l14 128H40z" fill="#c81e2b"/><path d="M200 62h146l14 128H200z" fill="#a91522"/>
+      <path d="M58 74h284l10 106H48z" fill="url(#chrome)"/><path d="M66 81h268l9 92H57z" fill="url(#glass)"/>
+      <path d="M96 81h38l-30 92H66z" fill="#fff" opacity=".07"/>
+      <path d="M40 106H18v34h14z" fill="url(#chrome)"/><path d="M360 106h22v34h-14z" fill="url(#chrome)"/>
+      <path d="M12 292c0-66 16-92 58-92h260c42 0 58 26 58 92z" fill="#e3262e"/><path d="M200 200h130c42 0 58 26 58 92H200z" fill="#c81e2b"/>
+      <path d="M52 180h296l12 22H40z" fill="#f03b40"/>
+      <path d="M12 292c2-20 5-36 11-48l46 0c-6 14-9 30-10 48zM388 292c-2-20-5-36-11-48h-46c6 14 9 30 10 48z" fill="#1d3fa8"/>
+      <path d="M126 212h148l-12 70H138z" fill="url(#chrome)"/><path d="M136 220h128l-9 54H145z" fill="#17393d"/>
+      <path d="M152 220l3 54M168 220l2 54M184 220l1 54M200 220v54M216 220l-1 54M232 220l-2 54M248 220l-3 54" stroke="#dfe8e8" stroke-width="5"/>
+      <path d="M200 184l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z" fill="#ffc51f"/>
+      <g class="lamp"><circle cx="90" cy="236" r="26" fill="url(#chrome)"/><circle cx="90" cy="236" r="19"/><circle cx="310" cy="236" r="26" fill="url(#chrome)"/><circle cx="310" cy="236" r="19"/></g>
+      <circle cx="50" cy="270" r="8" fill="#ff9d1f"/><circle cx="350" cy="270" r="8" fill="#ff9d1f"/>
+      <rect x="6" y="286" width="388" height="20" rx="10" fill="url(#chrome)"/>
+      <rect x="158" y="280" width="84" height="30" rx="4" fill="#fff" stroke="#07292b" stroke-width="2"/><text x="200" y="301" text-anchor="middle" font-family="Bungee,sans-serif" font-size="15" fill="#07292b">GUTOM</text>
+      <path d="M46 8h308l8 52H38z" fill="#07292b"/><path d="M52 13h296l7 42H45z" fill="#ffc51f"/>
+    </svg>
+    <h1>Saan Tayo</h1>
+    <ul id="plaques" aria-label="Your answers so far"></ul>
+    <p class="credit">a Matthew 4798 project</p>
+  </header>
+  <section id="panel" aria-live="polite"></section>
+</main>
+<footer>
+  <p>Dinner and drinks in Makati, BGC, Alabang and Quezon City, from a list of <span id="count"></span>, drawn from the Michelin Guide, Tatler Best Bars, Zoy To The World's burger guide and our own picks. This is a first draft: peso ranges are estimates and cover dinner only, the times are suggestions, and the matches for company and vibe are first guesses. Check opening hours and book ahead.</p>
+</footer>
+<script src="places.js"></script>
+<script src="learn.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

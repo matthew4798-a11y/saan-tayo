@@ -105,6 +105,48 @@ function rankBars(dinner, a, on = today()) {
     .map((x) => x.bar);
 }
 
+// ---------- The side quest ----------
+// Couples on a date also get an art gallery in the same area. It must be open for an hour from the time shown.
+const QUEST_AT = { Breakfast: 12.5, Lunch: 15.5, Dinner: 16 };
+const MISSIONS = [
+  "Each pick the piece you'd hang at home. Defend your choice.",
+  "Find the artwork that looks most like your person. Be nice.",
+  "Make up a title for one piece before you read the real one.",
+  "Pick the piece that feels like your first date.",
+  "Choose one artwork and tell its whole backstory. Lying is allowed.",
+];
+const onDate = (a) => a.who === "Couple" && ["Date night", "Kilig night"].includes(a.vibe);
+const manilaHour = () => +new Date().toLocaleString("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Manila" });
+const tooLate = (a, hour = manilaHour()) => hour >= Math.floor(QUEST_AT[a.meal]) + 1;
+function rankGalleries(meal, bar, a, on = today(), late = tooLate(a)) {
+  const at = QUEST_AT[a.meal];
+  const near = (g) => (g.near && g.near === meal.near ? 2 : 0) + (g.near && bar && g.near === bar.near ? 1 : 0);
+  return GALLERIES
+    .filter((g) => g.location === meal.location && g.hours[0] <= at && g.hours[1] >= at + 1 && (late || !g.closed.includes(on)))
+    .map((g) => ({ g, points: near(g) + Math.random() }))
+    .sort((x, y) => y.points - x.points)
+    .map((x) => x.g);
+}
+const clock = (h) => `${Math.floor(h) % 12 || 12}${h % 1 ? ":30" : ""} ${h < 12 ? "AM" : h === 12 ? "NN" : "PM"}`;
+function drawQuest(meal) {
+  const g = quests[questAt];
+  if (!g) return "";
+  const late = tooLate(answers);
+  const time = `around ${answers.meal === "Breakfast" ? "12:30 PM" : clock(QUEST_AT[answers.meal])}`;
+  const when = late ? `Next time, go ${time}` : answers.meal === "Dinner" ? `Before dinner, ${time}` : `After coffee, ${time}`;
+  return `<section class="quest">${picture({ ...g, art: "frame" })}
+    <p class="when">Side quest for two</p>
+    <h3>${esc(g.name)}</h3>
+    <p class="facts">${when}</p>
+    <p class="facts">${esc(g.location)}, ${esc(g.style)}${{ free: ", free entry", ticket: ", may charge entry" }[g.entry] || ""}</p>
+    <p class="why"><b>Your mission:</b> ${esc(MISSIONS[mission])}</p>
+    <p class="why">Listed hours: ${clock(g.hours[0])} to ${clock(g.hours[1])}${g.closed.length ? `, closed ${g.closed.join(" and ")}` : ""}. Check first, as many close on holidays.${g.near && g.near === meal.near ? ` It's in the same neighborhood as ${answers.meal.toLowerCase()}.` : ""}</p>
+    ${g.note ? `<p class="why">${esc(g.note)}.</p>` : ""}
+    <div class="act"><a class="map" href="${esc(mapLink(g))}" target="_blank" rel="noopener" aria-label="Map of ${esc(g.name)}">Map</a>${linkTo(g)}
+    ${quests.length > 1 ? `<button class="quiet" data-do="quest">Another gallery</button>` : ""}</div>
+  </section>`;
+}
+
 const COMPANY = { Solo: "going solo", Group: "a group", Couple: "a couple", Clients: "clients" };
 const vibeWords = (a) => ({ "Date night": solo(a) ? `a main character ${day(a) ? "moment" : "night"}` : day(a) ? "a date" : "date night", "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out", "Kilig night": day(a) ? "a kilig date" : "a kilig night", "Close the deal": "closing the deal", "Boys night out": day(a) ? "a boys day out" : "a boys night out", "Titas of Manila": "the Titas of Manila" })[a.vibe];
 const MOODS = { Rough: "a rough day", Great: "a great day", Celebrating: "celebrating", Unwinding: "unwinding", "Just hungry": "a quick hunger fix", Quiet: "keeping it quiet", Lively: "getting loud", Comfort: "comfort food", New: "trying something new" };
@@ -138,6 +180,12 @@ const address = (p) => encodeURIComponent([p.name, p.address, p.location, "Metro
 const mapLink = (p) => "https://www.google.com/maps/search/?api=1&query=" + address(p);
 const routeLink = (from, to) => `https://www.google.com/maps/dir/?api=1&origin=${address(from)}&destination=${address(to)}`;
 
+// The link's words say honestly where it goes.
+const GUIDES = [[/instagram\.com/, "Instagram"], [/facebook\.com/, "Facebook"], [/guide\.michelin/, "Michelin page"], [/tatlerasia\.com\/dining\/food\//, "Tatler article"], [/tatlerasia\.com/, "Tatler page"], [/plateful\.ph/, "Plateful page"],
+  [/primer\.com|remyeats|thebeat|bistroedit|anotsopopularkid|theartling|filipinoart|spot\.ph|mb\.com|quezoncity\.gov|prosperna/, "Read about it"], [/molito\.com/, "Mall page"]];
+const linkTo = (p, like = "") => p.link ? `<a class="map"${like && ` data-like="${like}"`} href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="${esc(p.name)}: ${linkWord(p)}">${linkWord(p)}</a>` : "";
+const linkWord = (p) => (GUIDES.find(([re]) => re.test(p.link)) || [0, "Website"])[1];
+
 // ---------- Screen ----------
 
 const $ = (id) => document.getElementById(id);
@@ -151,6 +199,13 @@ let ranked = [];
 let first = 0;       // which ranked place is tonight's dinner
 let bars = [];
 let barAt = 0;       // which bar follows it
+let quests = [];     // art galleries for a couple's date
+let questAt = 0;
+let mission = 0;
+let said = null;     // the group chat's latest reply
+let doubted = false; // true once "Kahit saan" has been questioned
+let fortune = "";    // Halo's prediction for this plan
+let swaps = 0;       // how often someone asked for another place
 let widened = false; // true once we look outside the chosen location
 
 try { answers = JSON.parse(sessionStorage.getItem("answers")) || {}; } catch {}
@@ -170,6 +225,9 @@ function findPlaces() {
 function findBars() {
   bars = rankBars(ranked[first], answers);
   barAt = 0;
+  quests = onDate(answers) ? rankGalleries(ranked[first], bars[0], answers) : [];
+  questAt = 0;
+  mission = Math.floor(Math.random() * MISSIONS.length);
 }
 function widen() {
   // Keep any places in the chosen location first, then add the best from elsewhere.
@@ -187,7 +245,6 @@ let mixes = 0;
 let landed = false; // true for the one drawing in which the meal's name lands
 let cracked = false; // the same for the second stop
 let reel = 0;
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const opener = () => ({ Breakfast: "Breakfast is at…", Lunch: "Lunch is at…", Dinner: "Tonight, you're eating at…" })[answers.meal];
 
 function toPlan() {
@@ -205,12 +262,14 @@ function drawMix() {
   $("panel").innerHTML = `
     <h2 tabindex="-1">${mixes ? ["", "Halo pa!", "Last na!"][mixes] : "Haluin mo na!"}</h2>
     <p class="lead">${lines[mixes]}</p>
+    <p class="lead">Stir the glass with your finger, or tap.</p>
     <div class="choices"><button class="mix" data-do="mix">${["Mix my halo-halo", "Mix it again", "Mix and reveal"][mixes]}</button></div>
     <div class="under"><button class="quiet" data-do="peek">Just show me</button></div>`;
   $("after").innerHTML = "";
 }
 function drawRoll() {
   $("panel").innerHTML = `<h2 tabindex="-1">${opener()}</h2><p class="reel" id="reel" aria-hidden="true">…</p>
+    <p class="typing" aria-hidden="true"><span id="typist">Tita Baby</span> is typing<i></i><i></i><i></i></p>
     <div class="under"><button class="quiet" data-do="peek">Just show me</button></div>`;
   $("after").innerHTML = "";
 }
@@ -223,6 +282,8 @@ function roll() {
   (function next() {
     if (i === waits.length) return land();
     if (names.length > 1 && !calm()) $("reel").textContent = i === waits.length - 1 ? "…" : names[i % names.length];
+    tick();
+    if (i % 4 === 0) $("typist").textContent = ["Tita Baby", "Tito Jun", "Bunso", "Ate Kim"][(i / 4) % 4];
     reel = setTimeout(next, waits[i++]);
   })();
 }
@@ -231,9 +292,13 @@ function land() {
   answers.seen = true;
   reveal = bars.length ? "sealed" : "";
   landed = true;
+  said = oneOf(DECIDED);
+  fortune = oneOf(FORTUNES);
   save();
   draw();
   landed = false;
+  tada();
+  buzz([40, 60, 90]);
   sprinkle();
 }
 function sprinkle() {
@@ -252,10 +317,15 @@ function drawGlass() {
   const done = QUESTIONS.filter((q) => q.key in answers);
   const finished = step === QUESTIONS.length && reveal !== "mix" && reveal !== "roll";
   const added = done.length > lastCount;
-  $("glass").innerHTML = glassSvg(done.map((q) => ({ key: q.key, value: answers[q.key], text: q.key === "budget" ? SIGNS[answers.budget] : q.key === "vibe" && mainCharacter(answers) ? "Main character" : q.key === "vibe" && q.options.indexOf(answers.vibe) > 2 ? q.say(answers)[q.options.indexOf(answers.vibe)][0] : TAGS[answers[q.key]] ?? q.say(answers)[q.options.indexOf(answers[q.key])].slice(-1)[0] })), added, reveal === "mix" ? mixes : reveal === "roll" ? 3 : -1);
+  $("glass").innerHTML = glassSvg(done.map((q) => ({ key: q.key, value: answers[q.key], text: q.key === "budget" ? SIGNS[answers.budget] : q.key === "vibe" && mainCharacter(answers) ? "Main character" : q.key === "vibe" && q.options.indexOf(answers.vibe) > 2 ? q.say(answers)[q.options.indexOf(answers.vibe)][0] : TAGS[answers[q.key]] ?? q.say(answers)[q.options.indexOf(answers[q.key])].slice(-1)[0] })), added, reveal === "mix" ? mixes : reveal === "roll" ? 3 : -1, finished)
+    + (step === 0 && !done.length ? `<div class="opening">${OPENING.map((l) => chatLine(l)).join("")}<p class="mine">Ako na ang bahala!</p></div>` : "");
+  if (added) { wobble(); plink(done.length - 1); }
+  document.body.dataset.meal = answers.meal || "";
   document.body.classList.toggle("done", finished);
   document.body.classList.toggle("fresh-plan", finished && landed);
   document.body.classList.toggle("rolling", reveal === "roll");
+  document.body.classList.toggle("asking", step < QUESTIONS.length);
+  document.body.classList.toggle("mixing", reveal === "mix");
   lastCount = done.length;
 }
 
@@ -263,10 +333,11 @@ function drawQuestion() {
   const q = QUESTIONS[step];
   const ask = q.ask(answers), say = q.say(answers);
   $("panel").innerHTML = `
+    ${said ? chatLine(said) : ""}
     ${step === MAIN ? `<p class="lead">Your glass is full. Toppings?</p>` : ""}
     <h2 tabindex="-1" aria-label="Question ${step + 1} of ${QUESTIONS.length}. ${esc(ask)}">${esc(ask)}</h2>
     <div class="choices">${q.options.map((o, i) => !say[i] ? "" : `
-      <button data-choose="${i}" aria-pressed="${answers[q.key] === o}">${esc(say[i][0])}${say[i][1] ? `<small>${esc(say[i][1])}</small>` : ""}</button>`).join("")}
+      <button style="--i:${i}" data-choose="${i}" aria-pressed="${answers[q.key] === o}">${esc(say[i][0])}${say[i][1] ? `<small>${esc(say[i][1])}</small>` : ""}</button>`).join("")}
     </div>
     <div class="under">${step ? `<button class="quiet" data-do="back">Back</button>` : ""}
     ${q.topping ? `<button class="quiet" data-do="skip">Skip to my plan</button>` : ""}</div>`;
@@ -291,6 +362,8 @@ function drawResult() {
   const unsure = (p) => answers.meal === "Lunch" && !p.meals ? `<p class="facts">Lunch hours not confirmed, so check first</p>` : "";
   $("panel").innerHTML = `
     <h2 class="sr" tabindex="-1">Your ${meal} plan</h2>
+    ${said ? chatLine(said) : ""}
+    <p class="title"><small>${morning ? "Today" : "Tonight"}'s title</small>${esc(title(answers))}</p>
     ${note}
     <ol class="plan">
       <li class="stop dinner">${picture(top)}
@@ -298,7 +371,7 @@ function drawResult() {
         <h3>${esc(top.name)}</h3>
         <p class="facts">${facts(top)}</p>${extra(top)}${unsure(top)}
         <p class="why">${esc(reason(top, answers))}</p>
-        <div class="act"><a class="map" data-like="dinner" href="${esc(mapLink(top))}" target="_blank" rel="noopener" aria-label="Map of ${esc(top.name)}">Map</a>
+        <div class="act"><a class="map" data-like="dinner" href="${esc(mapLink(top))}" target="_blank" rel="noopener" aria-label="Map of ${esc(top.name)}">Map</a>${linkTo(top, "dinner")}
         ${ranked.length > 1 ? `<button class="quiet" data-do="again">Another restaurant</button>` : ""}</div>
       </li>
       ${bar && reveal === "sealed" ? `<li class="stop ice">
@@ -310,24 +383,66 @@ function drawResult() {
         <h3>${esc(bar.name)}</h3>
         <p class="facts">${esc(bar.location)}, ${esc(bar.style || bar.cuisine)}</p>${extra(bar)}
         <p class="why">${esc(barReason(bar, top, answers))}</p>
-        <div class="act"><a class="map" data-like="bar" href="${esc(mapLink(bar))}" target="_blank" rel="noopener" aria-label="Map of ${esc(bar.name)}">Map</a>
+        <div class="act"><a class="map" data-like="bar" href="${esc(mapLink(bar))}" target="_blank" rel="noopener" aria-label="Map of ${esc(bar.name)}">Map</a>${linkTo(bar, "bar")}
         ${bars.length > 1 ? `<button class="quiet" data-do="bar">Another ${second}</button>` : ""}</div>
       </li>` : ""}
     </ol>
-    ${bar && reveal !== "sealed" ? `<a class="map route" data-like="both" href="${esc(routeLink(top, bar))}" target="_blank" rel="noopener">Directions from ${meal} to the ${second}</a>` : ""}`;
+    ${bar && reveal !== "sealed" ? `<a class="map route" data-like="both" href="${esc(routeLink(top, bar))}" target="_blank" rel="noopener">Directions from ${meal} to the ${second}</a>` : ""}
+    ${bar && reveal !== "sealed" ? `<button class="share" data-do="share">Send to the group chat</button><p class="shared" id="shared" role="status"></p>
+    <p class="fortune"><b>Hula ni Halo</b>${fortune ||= oneOf(FORTUNES)}</p>` : ""}
+    ${reveal !== "sealed" ? drawQuest(top) : ""}`;
   $("after").innerHTML = reveal === "sealed" ? "" : `
     ${backups.length ? `<details class="more"><summary>${answers.meal} full? See ${backups.length === 1 ? "a backup" : "two backups"}</summary><div class="backups">${backups.map((p) => `
       <article class="backup"><h3>${esc(p.name)}</h3><p class="facts">${facts(p)}</p>${extra(p)}${unsure(p)}<p>${esc(reason(p, answers))}</p>
-      <button data-use="${ranked.indexOf(p)}" aria-label="Use ${esc(p.name)} for ${meal}">Use this one</button></article>`).join("")}</div></details>` : ""}
+      <button data-use="${ranked.indexOf(p)}" aria-label="Use ${esc(p.name)} for ${meal}">Use this one</button>${linkTo(p)}</article>`).join("")}</div></details>` : ""}
     <p class="sub">Change an answer</p>
     <div class="edit">${QUESTIONS.map((q, i) => `<button data-go="${i}">${q.label}</button>`).join("")}<button data-do="restart">Start over</button></div>
     ${taste.n ? `<p class="learned">Suggestions are learning from ${taste.n} ${taste.n === 1 ? "choice" : "choices"} on this device.<br><button class="quiet" data-do="forget">Forget my choices</button></p>` : ""}`;
 }
 
+// The title people earn for their answers.
+const title = (a) => `${TITLE_START[a.budget]} ${solo(a) && a.vibe === "Date night" ? "Main Character" : day(a) && a.vibe === "Night out" ? "Chika Club" : TITLE_END[a.vibe]}`;
+
+// The plan as a message, for the phone's own share menu, or copied when there isn't one.
+function planText() {
+  const top = ranked[first], bar = bars[barAt], g = quests[questAt];
+  const [one, two] = { Breakfast: ["Breakfast, 9 AM", "Coffee, 11 AM"], Lunch: ["Lunch, 12 NN", "Coffee, 2 PM"], Dinner: ["Dinner, 7 PM", "Drinks, 9 PM"] }[answers.meal];
+  return [`Saan tayo? May sagot na!`, "", `${one}: ${top.name}, ${top.location}`, mapLink(top), "", `${two}: ${bar.name}, ${bar.location}`, mapLink(bar), ...(g ? ["", `Side quest: ${g.name}`, mapLink(g)] : []), "", `Tayo ang ${title(answers)}. Bawal na ang "kahit saan".`].join("\n");
+}
+async function share() {
+  const text = planText();
+  const tell = (html) => { if ($("shared")) $("shared").innerHTML = html; };
+  if (navigator.share) {
+    try { await navigator.share({ text }); return tell("Sent! Wait for the \"G!\""); } catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(text); tell("Copied! Paste it in the group chat."); }
+  catch {
+    tell(`Copy this into the group chat:<textarea readonly rows="8">${esc(text)}</textarea>`);
+    const box = $("shared")?.querySelector("textarea");
+    if (box) { box.focus(); box.select(); }
+  }
+}
+
+// One turn of the spoon, from a tap or from stirring the glass.
+function mixOnce() {
+  mixes += 1;
+  plink(mixes + 4);
+  buzz(30);
+  if (mixes === 3) { reveal = "roll"; save(); draw(); roll(); return true; }
+}
+
+// The glass shrinks to fit the screen; its labels stay readable.
+function fitText() {
+  const svg = $("glass").querySelector("svg");
+  svg.style.setProperty("--scale", Math.min(svg.clientHeight / 272, svg.clientWidth / 400) || 1);
+}
+addEventListener("resize", fitText);
+
 function draw(focus = true) {
   drawGlass();
   if (step < QUESTIONS.length) drawQuestion();
   else ({ mix: drawMix, roll: drawRoll })[reveal] ? ({ mix: drawMix, roll: drawRoll })[reveal]() : drawResult();
+  fitText();
   if (focus) {
     $("panel").querySelector("h2").focus({ preventScroll: true });
     scrollTo(0, 0);
@@ -363,7 +478,18 @@ document.querySelector("main").addEventListener("click", (e) => {
   const act = b.dataset.do;
   if (b.dataset.choose) {
     const q = QUESTIONS[step];
+    // "Kahit saan" is how groups end up at home. It gets asked twice, once.
+    if (q.options[b.dataset.choose] === "Anywhere" && !doubted) {
+      doubted = true;
+      b.innerHTML = "Sure ka na?<small>Kahit saan talaga?</small>";
+      b.classList.add("doubt");
+      buzz([20, 30, 20]);
+      return;
+    }
     answers[q.key] = q.options[b.dataset.choose];
+    said = oneOf(REPLIES[q.key][answers[q.key]]);
+    flyToGlass(b);
+    buzz(12);
     // A plot that no longer suits the company gets asked again.
     const plot = QUESTIONS.find((x) => x.key === "vibe");
     if (answers.vibe && !plot.say(answers)[plot.options.indexOf(answers.vibe)]) delete answers.vibe;
@@ -373,30 +499,72 @@ document.querySelector("main").addEventListener("click", (e) => {
   else if (act === "back") { step -= 1; }
   else if (act === "skip") { answers.skip = true; step = QUESTIONS.length; toPlan(); }
   else if (act === "mix") {
-    mixes += 1;
-    if (mixes === 3) { reveal = "roll"; save(); draw(); roll(); return; }
+    if (mixOnce()) return;
   }
   else if (act === "peek") { clearTimeout(reel); answers.seen = true; reveal = ""; }
-  else if (act === "crack") { reveal = ""; cracked = true; }
+  else if (act === "share") { share(); return; }
+  else if (act === "crack") { const r = b.closest(".ice").getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 34, ["#e9f8ff", "#cdebf9", "#fff", "#bfe3f5"], 24); crunch(); reveal = ""; cracked = true; }
   else if (b.dataset.use) { teach(ranked[+b.dataset.use], ranked[first]); first = +b.dataset.use; findBars(); }
   else if (act === "again") {
     const next = (first + 1) % ranked.length;
     teach(ranked[next], ranked[first], 0.5);
     first = next; findBars();
+    said = CHOOSY[swaps++ % CHOOSY.length];
   }
   else if (act === "bar") {
     const next = (barAt + 1) % bars.length;
     teach(bars[next], bars[barAt], 0.5);
     barAt = next;
+    said = CHOOSY[swaps++ % CHOOSY.length];
   }
+  else if (act === "quest") { questAt = (questAt + 1) % quests.length; mission = (mission + 1) % MISSIONS.length; }
   else if (act === "forget") forgetTaste();
   else if (act === "widen") { const now = ranked[first]; widen(); first = ranked.indexOf(now); }
   else if (act === "raise") { answers.budget += 1; findPlaces(); }
-  else if (act === "restart") { answers = {}; step = 0; reveal = ""; }
+  else if (act === "restart") { answers = {}; step = 0; reveal = ""; said = null; swaps = 0; doubted = false; }
   save();
-  draw(!["bar", "widen", "forget", "crack", "mix"].includes(act));
+  draw(!["bar", "quest", "widen", "forget", "crack", "mix"].includes(act));
   if (act === "mix") document.querySelector(".mix").focus({ preventScroll: true });
   if (act === "crack") { cracked = false; sprinkle(); document.querySelector(".bar h3").scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }); }
+});
+
+// Leave the glass alone and it falls asleep. Any touch wakes it up.
+let nap;
+function stayUp(e) {
+  if (document.body.classList.contains("asleep")) {
+    document.body.classList.remove("asleep");
+    wobble("poke");
+    speak("Uy! Hindi ako tulog.");
+  }
+  clearTimeout(nap);
+  if (!calm()) nap = setTimeout(() => { if (step < QUESTIONS.length && reveal === "") document.body.classList.add("asleep"); }, 15000);
+}
+["pointerdown", "keydown", "scroll"].forEach((x) => addEventListener(x, stayUp, { passive: true }));
+stayUp();
+function speak(words) {
+  $("glass").querySelector(".says")?.remove();
+  $("glass").insertAdjacentHTML("beforeend", `<p class="says" aria-hidden="true">${words}</p>`);
+}
+
+// Poke the glass and it answers back. While it waits to be mixed, stir it.
+let stirred = 0, spoon = null;
+$("glass").addEventListener("click", () => {
+  if (reveal === "mix" || reveal === "roll") return;
+  wobble("poke");
+  plink(Math.floor(Math.random() * 6));
+  speak(oneOf(POKES));
+});
+$("glass").addEventListener("pointermove", (e) => {
+  if (reveal !== "mix") return;
+  if (spoon) stirred += Math.hypot(e.clientX - spoon[0], e.clientY - spoon[1]);
+  spoon = [e.clientX, e.clientY];
+  if (stirred > 420) { stirred = 0; if (!mixOnce()) draw(false); }
+});
+$("glass").addEventListener("pointerleave", () => { spoon = null; });
+$("sound").addEventListener("click", () => {
+  sound = !sound;
+  $("sound").setAttribute("aria-pressed", sound);
+  plink(3);
 });
 
 $("count").textContent = `${RESTAURANTS.length} restaurants and brunch spots, ${CAFES.length} coffee shops and ${BARS.length} bars`;

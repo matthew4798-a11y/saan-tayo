@@ -25,6 +25,7 @@ const ART = {
   cocktail: `<path d="M22 28h56L50 58z" fill="#ff7a4d"/><path d="M16 22h68L50 60z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M50 60v24M34 85h32" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M58 40L74 12" stroke="#ffe27a" stroke-width="3"/><circle cx="66" cy="26" r="6" fill="#4caf50"/>`,
   wine: `<path d="M32 38h36q-1 20-18 20T32 38z" fill="#c2244a"/><path d="M33 16h34q6 44-17 44T33 16z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M50 60v24M35 85h30" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
   whisky: `<path d="M25 50h50l-3 28H28z" fill="#e8963a"/><rect x="36" y="42" width="17" height="17" rx="3" fill="#fff6d6" transform="rotate(-12 44 50)"/><rect x="52" y="50" width="15" height="15" rx="3" fill="#ffe3a8" transform="rotate(14 59 57)"/><path d="M20 26h60l-6 56H26z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`,
+  frame: `<rect x="14" y="20" width="72" height="60" rx="5" fill="#ffc42e"/><rect x="22" y="28" width="56" height="44" fill="#cdebf9"/><circle cx="64" cy="40" r="6" fill="#ff7a4d"/><path d="M22 72V60l16-15 14 15 9-8 17 14v6z" fill="#4caf50"/><path d="M38 20L50 8l12 12" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`,
   beer: `<path d="M68 42h12q6 0 6 6v14q0 6-6 6H68" fill="none" stroke="#fff" stroke-width="6"/><rect x="24" y="34" width="46" height="50" rx="5" fill="#ffc42e"/><path d="M36 46v28M47 46v28M58 46v28" stroke="#f7a81b" stroke-width="5" stroke-linecap="round"/><path d="M22 40q-6-14 8-15 5-11 16-5 12-7 17 5 14 2 9 15z" fill="#fff"/>`,
 };
 
@@ -43,6 +44,6 @@ function picture(place, second) {
   if (place.photo) {
     return `<figure class="pic photo"><img src="${esc(place.photo)}" alt="${esc(place.name)}">${place.credit ? `<figcaption>${esc(place.credit)}</figcaption>` : ""}</figure>`;
   }
-  const hit = second && place.cafe ? [0, "coffee"] : place.style ? ART_FOR_BARS.find(([re]) => re.test(place.style)) : ART_FOR.find(([re]) => re.test(place.cuisine));
+  const hit = place.art ? [0, place.art] : second && place.cafe ? [0, "coffee"] : place.style ? ART_FOR_BARS.find(([re]) => re.test(place.style)) : ART_FOR.find(([re]) => re.test(place.cuisine));
   return `<div class="pic art" aria-hidden="true"><svg viewBox="0 0 100 100">${ART[hit ? hit[1] : place.style ? "cocktail" : "plate"]}</svg></div>`;
 }

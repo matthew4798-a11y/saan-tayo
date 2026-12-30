@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Saan Tayo?</title>
 <meta name="claude:search" content="Saan Tayo?, a breakfast, lunch and dinner planner for Makati, BGC, Alabang and Quezon City. People answer six quick questions on meal, location, budget, company, cuisine and vibe, plus four optional mood questions, then get one restaurant and a bar or café after it, with map links and backups a tap away. Pink page with a halo-halo glass that gains a layer with every answer; the finished dessert reveals the plan. Also: restaurant quiz, where should we eat, food decider.">
 <meta name="theme-color" content="#ff9fb2">
@@ -12,8 +12,9 @@
 <body>
 <main>
   <header>
-    <h1>Saan Tayo?</h1>
+    <h1 aria-label="Saan Tayo?"><span aria-hidden="true" style="--i:0">S</span><span aria-hidden="true" style="--i:1">a</span><span aria-hidden="true" style="--i:2">a</span><span aria-hidden="true" style="--i:3">n</span> <span aria-hidden="true" style="--i:5">T</span><span aria-hidden="true" style="--i:6">a</span><span aria-hidden="true" style="--i:7">y</span><span aria-hidden="true" style="--i:8">o</span><span aria-hidden="true" style="--i:9">?</span></h1>
     <p>a Matthew 4798 project</p>
+    <button id="sound" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/><path class="off" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg></button>
   </header>
   <div id="glass"></div>
   <div class="sheet">
@@ -22,12 +23,15 @@
   </div>
 </main>
 <footer>
-  <p>Meals, coffee and drinks in Makati, BGC, Alabang and Quezon City, from a list of <span id="count"></span>, drawn from the Michelin Guide, Tatler, Zoy To The World, Plateful, A Not So Popular Kid and our own picks. This is a first draft: peso ranges are estimates and cover the meal only, the times are suggestions, and the matches for company, vibe and mood are first guesses. Check opening hours and book ahead.</p>
+  <details><summary>About these picks</summary>
+  <p>Meals, coffee and drinks in Makati, BGC, Alabang and Quezon City, from a list of <span id="count"></span>, drawn from the Michelin Guide, Tatler, Zoy To The World, Plateful, A Not So Popular Kid and our own picks. The galleries come from SPOT.ph, FilipinoArt.ph and The Artling. This is a first draft: peso ranges are estimates and cover the meal only, the times are suggestions, and the matches for company, vibe and mood are first guesses. Check opening hours and book ahead.</p></details>
 </footer>
 <script src="places.js"></script>
 <script src="learn.js"></script>
 <script src="glass.js"></script>
 <script src="pictures.js"></script>
+<script src="chat.js"></script>
+<script src="fun.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -7,11 +7,14 @@ questions and four optional mood ones, then one restaurant and a second stop in 
 area: a bar after dinner, or a café after breakfast or lunch.
 
 - Open `index.html` in a browser to run it. There is nothing to install or build.
-- `places.js` holds every restaurant, café and bar. Edit it to add or correct a place.
+- Couples on a date also get a side quest: an art gallery in the same area.
+- `places.js` holds every restaurant, café, bar and gallery. Edit it to add or correct a place, or its `link`.
 - `learn.js` learns from taps on this device and re-orders places that match equally well.
 - `app.js` holds the questions, the matching rules and the screens.
 - `glass.js` draws the halo-halo glass, including the mixing before the plan is revealed.
 - `pictures.js` draws the picture beside each name, or shows a real photo if a place has one.
+- `chat.js` holds the group chat's jokes, the titles and Halo's fortunes. Edit the lines freely.
+- `fun.js` holds the sprinkles, sounds (off until tapped), vibration and other small animations.
 - `style.css` holds the look.
 
 Before sharing it publicly: check opening hours, confirm the burger branches

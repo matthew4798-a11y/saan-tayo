@@ -1,0 +1,72 @@
+// The playful extras: flying answers, bursts, sounds, floating toppings and eyes that follow you.
+// People who ask their device for less motion don't get the moving parts.
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const CANDY = ["#ffe27a", "#8be3a8", "#ffffff", "#ff7a4d", "#6d3bb0", "#cdebf9"];
+
+// A burst of little pieces from a point on the screen.
+function burst(x, y, n = 14, colors = CANDY, size = 11) {
+  if (calm()) return;
+  for (let i = 0; i < n; i++) {
+    const bit = document.createElement("i");
+    bit.className = "bit";
+    const angle = Math.random() * 6.300, far = 50 + Math.random() * 90, s = size * (0.6 + Math.random());
+    bit.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${colors[i % colors.length]};border-radius:${i % 3 ? 99 : 3}px`;
+    document.body.append(bit);
+    bit.animate([{ transform: "translate(-50%,-50%) scale(1)" }, { transform: `translate(${Math.cos(angle) * far}px,${Math.sin(angle) * far - 30}px) rotate(300deg)`, offset: 0.6 }, { transform: `translate(${Math.cos(angle) * far * 1.2}px,${Math.sin(angle) * far + 70}px) scale(0)` }], { duration: 700 + Math.random() * 300, easing: "ease-out" }).onfinish = () => bit.remove();
+  }
+}
+// The tapped answer jumps out of its button and into the glass.
+function flyToGlass(button) {
+  if (calm()) return;
+  const from = button.getBoundingClientRect(), to = document.getElementById("glass").getBoundingClientRect();
+  burst(from.left + from.width / 2, from.top + from.height / 2);
+  if (to.bottom < 0) return;
+  const pill = document.createElement("span");
+  pill.className = "flying";
+  pill.setAttribute("aria-hidden", "true");
+  pill.textContent = button.firstChild.textContent;
+  pill.style.cssText = `left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px`;
+  document.body.append(pill);
+  const dx = to.left + to.width / 2 - from.left - from.width / 2, dy = to.top + to.height * 0.35 - from.top - from.height / 2;
+  pill.animate([{ transform: "none" }, { transform: `translate(${dx * 0.6}px,${dy - 60}px) scale(.8) rotate(-12deg)`, offset: 0.6 }, { transform: `translate(${dx}px,${dy}px) scale(.15) rotate(20deg)`, opacity: 0.6 }], { duration: 480, easing: "ease-in-out" }).onfinish = () => pill.remove();
+}
+function wobble(kind = "gulp") {
+  const g = document.getElementById("glass");
+  g.classList.remove("gulp", "poke");
+  void g.offsetWidth;
+  g.classList.add(kind);
+}
+
+// A small buzz on phones that allow it.
+const buzz = (p) => { if (!calm()) navigator.vibrate?.(p); };
+
+// Sounds are made on the spot and stay off until someone turns them on.
+let sound = false, audio;
+function note(freq, at = 0, long = 0.18, type = "triangle", loud = 0.16) {
+  if (!sound) return;
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(0.001, t + long);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + long);
+}
+const SCALE = [392, 440, 494, 587, 659, 784, 880, 988, 1175, 1319];
+const plink = (i) => { note(SCALE[i % 10]); note(SCALE[i % 10] * 2, 0.05, 0.12, "sine", 0.06); };
+const tick = () => note(240, 0, 0.05, "square", 0.05);
+const tada = () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.09, 0.5));
+const crunch = () => [1900, 1300, 2300, 900].forEach((f, i) => note(f, i * 0.03, 0.06, "square", 0.05));
+
+// Toppings that float up behind the page.
+document.body.insertAdjacentHTML("afterbegin", `<div class="drift" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="left:${(i * 37 + 5) % 100}%;--s:${18 + (i * 13) % 26}px;--t:${16 + (i * 7) % 15}s;--d:-${i * 3.700}s;--r:${i % 3 === 0 ? "50%" : i % 3 === 1 ? "28%" : "50% 50% 50% 12%"}"></i>`).join("")}</div>`);
+
+// The glass looks at your finger or cursor.
+addEventListener("pointermove", (e) => {
+  const eyes = document.querySelector(".pupils");
+  if (!eyes || calm()) return;
+  const r = eyes.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, d = Math.hypot(x, y) || 1;
+  eyes.style.transform = `translate(${x / d * 3.500}px,${y / d * 3.500}px)`;
+});
+
+// A nudge in the browser tab when someone wanders off.
+const TAB = document.title;
+document.addEventListener("visibilitychange", () => { document.title = document.hidden ? "Huy, saan na?" : TAB; });

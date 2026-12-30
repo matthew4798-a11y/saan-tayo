@@ -13,7 +13,7 @@ in Manila and can be changed at the top of the page.
 - `learn.js` learns from taps on this device and re-orders places that match equally well.
 - `app.js` holds the questions, the matching rules and the screens.
 - `glass.js` draws the halo-halo glass, including the mixing before the plan is revealed.
-- `pictures.js` draws the picture beside each name, or shows a real photo if a place has one.
+- `pictures.js` draws the picture beside each name (tap it to take a bite) and its craving line, or shows a real photo if a place has one.
 - `chat.js` holds the group chat's jokes, the titles and Halo's fortunes. Edit the lines freely.
 - `fun.js` holds the sprinkles, tap sounds (always on), vibration and other small animations.
 - `style.css` holds the look.

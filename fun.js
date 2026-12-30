@@ -73,10 +73,13 @@ const SCALE = [392, 440, 494, 587, 659, 784, 880, 988, 1175, 1319];
 const plink = (i) => { note(SCALE[i % 10]); note(SCALE[i % 10] * 2, 0.05, 0.12, "sine", 0.06); };
 const tick = () => note(240, 0, 0.05, "square", 0.05);
 const tada = () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.09, 0.5));
+const munch = () => [150, 210, 130].forEach((f, i) => note(f + Math.random() * 60, i * 0.05, 0.07, "sawtooth", 0.07));
+const glug = () => [260, 340, 300, 420].forEach((f, i) => note(f, i * 0.09, 0.1, "sine", 0.18));
 const crunch = () => [1900, 1300, 2300, 900].forEach((f, i) => note(f, i * 0.03, 0.06, "square", 0.05));
 
-// Toppings that float up behind the page.
-document.body.insertAdjacentHTML("afterbegin", `<div class="drift" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="left:${(i * 37 + 5) % 100}%;--s:${18 + (i * 13) % 26}px;--t:${16 + (i * 7) % 15}s;--d:-${i * 3.700}s;--r:${i % 3 === 0 ? "50%" : i % 3 === 1 ? "28%" : "50% 50% 50% 12%"}"></i>`).join("")}</div>`);
+// Dishes that float up behind the page.
+const MENU = ["burger", "sweet", "noodles", "pizza", "dimsum", "sushi", "taco", "coffee", "rice", "skewer", "brunch", "pasta"];
+document.body.insertAdjacentHTML("afterbegin", `<div class="drift" aria-hidden="true">${MENU.map((k, i) => `<svg viewBox="0 0 100 100" style="left:${(i * 37 + 3) % 94}%;--s:${38 + (i * 13) % 24}px;--t:${20 + (i * 7) % 15}s;--d:-${i * 3.700}s;--turn:${i % 2 ? 40 : -40}deg">${ART[k]}</svg>`).join("")}</div>`);
 
 // The glass looks at your finger or cursor.
 addEventListener("pointermove", (e) => {

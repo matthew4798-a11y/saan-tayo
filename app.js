@@ -343,6 +343,7 @@ function drawGlass() {
   lastCount = done.length;
 }
 
+const CRAVE = { Filipino: "rice", Japanese: "sushi", "Other Asian": "noodles", Western: "burger", "Surprise me": "pizza" };
 function drawQuestion() {
   const q = QUESTIONS[step];
   const ask = q.ask(answers), say = q.say(answers);
@@ -350,8 +351,8 @@ function drawQuestion() {
     ${said ? chatLine(said) : ""}
     ${step === MAIN ? `<p class="lead">Your glass is full. One topping?</p>` : ""}
     <h2 tabindex="-1" aria-label="Question ${step + 1} of ${QUESTIONS.length}. ${esc(ask)}">${esc(ask)}</h2>
-    <div class="choices${say.filter(Boolean).length > 6 ? " many" : ""}">${q.options.map((o, i) => !say[i] ? "" : `
-      <button style="--i:${i}" data-choose="${i}" aria-pressed="${answers[q.key] === o}">${esc(say[i][0])}${say[i][1] ? `<small>${esc(say[i][1])}</small>` : ""}</button>`).join("")}
+    <div class="choices${say.filter(Boolean).length > 6 ? " many" : ""}${q.key === "choice" ? " food" : ""}">${q.options.map((o, i) => !say[i] ? "" : `
+      <button style="--i:${i}" data-choose="${i}" aria-pressed="${answers[q.key] === o}">${esc(say[i][0])}${say[i][1] ? `<small>${esc(say[i][1])}</small>` : ""}${q.key === "choice" ? `<svg viewBox="12 14 76 76" aria-hidden="true">${ART[CRAVE[o]]}</svg>` : ""}</button>`).join("")}
     </div>
     <div class="under">${step ? `<button class="quiet" data-do="back">Back</button>` : ""}
     ${q.topping ? `<button class="quiet" data-do="skip">Skip to my plan</button>` : ""}</div>`;
@@ -384,7 +385,7 @@ function drawResult() {
         <p class="when">${answers.meal}, ${at[0]}</p>
         <h3>${esc(top.name)}</h3>
         <p class="facts">${facts(top)}</p>${extra(top)}${unsure(top)}
-        <p class="why">${esc(reason(top, answers))}</p>
+        <p class="why">${esc(reason(top, answers))}</p>${craving(top)}
         <div class="act"><a class="map" data-like="dinner" href="${esc(mapLink(top))}" target="_blank" rel="noopener" aria-label="Map of ${esc(top.name)}">Map</a>${linkTo(top, "dinner")}
         ${ranked.length > 1 ? `<button class="quiet" data-do="again">Another restaurant</button>` : ""}</div>
       </li>
@@ -396,7 +397,7 @@ function drawResult() {
         <p class="when">Then ${morning ? "coffee or a treat" : "drinks"}, ${at[1]}</p>
         <h3>${esc(bar.name)}</h3>
         <p class="facts">${esc(bar.location)}, ${esc(bar.style || bar.cuisine)}</p>${extra(bar)}
-        <p class="why">${esc(barReason(bar, top, answers))}</p>
+        <p class="why">${esc(barReason(bar, top, answers))}</p>${craving(bar, true)}
         <div class="act"><a class="map" data-like="bar" href="${esc(mapLink(bar))}" target="_blank" rel="noopener" aria-label="Map of ${esc(bar.name)}">Map</a>${linkTo(bar, "bar")}
         ${bars.length > 1 ? `<button class="quiet" data-do="bar">Another ${second}</button>` : ""}</div>
       </li>` : ""}
@@ -490,6 +491,7 @@ document.querySelector("main").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   const act = b.dataset.do;
+  if (act === "bite") return bite(b);
   if (b.dataset.meal) {
     if (b.dataset.meal === answers.meal) return;
     answers.meal = b.dataset.meal;

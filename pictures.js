@@ -38,12 +38,56 @@ const ART_FOR = [
 ];
 const ART_FOR_BARS = [[/matcha|smoothie|soft-serve|yoghurt|chocolate/i, "sweet"], [/coffee|café/i, "coffee"], [/wine/i, "wine"], [/whisky (bar|and cigar)/i, "whisky"], [/pub|beer/i, "beer"]];
 
+// Which drawing suits a place.
+function kindOf(place, second) {
+  const hit = place.art ? [0, place.art] : second && place.bar ? [0, "beer"] : second && place.cafe ? [0, "coffee"] : place.style ? ART_FOR_BARS.find(([re]) => re.test(place.style)) : ART_FOR.find(([re]) => re.test(place.cuisine));
+  return hit ? hit[1] : place.style ? "cocktail" : "plate";
+}
+const craving = (place, second) => `<p class="yum">${YUM[kindOf(place, second)] || ""}</p>`;
+
 // second: true when the place is the second stop, so a brunch café shows a cup.
 function picture(place, second) {
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   if (place.photo) {
     return `<figure class="pic photo"><img src="${esc(place.photo)}" alt="${esc(place.name)}">${place.credit ? `<figcaption>${esc(place.credit)}</figcaption>` : ""}</figure>`;
   }
-  const hit = place.art ? [0, place.art] : second && place.bar ? [0, "beer"] : second && place.cafe ? [0, "coffee"] : place.style ? ART_FOR_BARS.find(([re]) => re.test(place.style)) : ART_FOR.find(([re]) => re.test(place.cuisine));
-  return `<div class="pic art" aria-hidden="true"><svg viewBox="0 0 100 100">${ART[hit ? hit[1] : place.style ? "cocktail" : "plate"]}</svg></div>`;
+  const kind = kindOf(place, second);
+  if (kind === "frame") return `<div class="pic art" aria-hidden="true"><svg viewBox="0 0 100 100">${ART.frame}</svg></div>`;
+  return `<button class="pic art" data-do="bite" data-drink="${DRINKS.includes(kind) ? 1 : ""}" data-bites="0" aria-label="${DRINKS.includes(kind) ? "Take a sip" : "Take a bite"}"><svg viewBox="0 0 100 100" aria-hidden="true">${ART[kind]}<g class="bites"></g>${HOT.includes(kind) ? STEAM : FIZZY.includes(kind) ? FIZZ : ""}</svg></button>`;
+}
+
+// ---------- Making it look tasty ----------
+const DRINKS = ["coffee", "cocktail", "wine", "whisky", "beer"];
+const HOT = ["burger", "noodles", "steak", "rice", "skewer", "curry", "pan", "pasta", "dimsum", "pizza", "brunch"];
+const FIZZY = ["cocktail", "beer", "whisky"];
+const STEAM = `<g class="steam" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M34 22q-6-6 0-12t0-12"/><path d="M50 18q-6-6 0-12t0-12"/><path d="M66 22q-6-6 0-12t0-12"/></g>`;
+const FIZZ = `<g class="fizz" fill="#fff"><circle cx="42" cy="50" r="2.500"/><circle cx="52" cy="46" r="2"/><circle cx="59" cy="52" r="3"/><circle cx="47" cy="40" r="2"/></g>`;
+// A craving for the kind of food, not a promise about one restaurant's menu.
+const YUM = {
+  burger: "Craving check: juicy patty, melty cheese.", noodles: "Craving check: hot broth, slurpy noodles.", taco: "Craving check: crunch, lime, messy fingers.",
+  sushi: "Craving check: silky fish, warm rice.", steak: "Craving check: that sizzle when it lands.", rice: "Craving check: ulam now, extra rice later.",
+  skewer: "Craving check: smoky, charred, saucy.", curry: "Craving check: rich sauce, something to scoop it.", pan: "Craving check: crispy bits at the bottom.",
+  pasta: "Craving check: one perfect twirl.", dimsum: "Craving check: little baskets, big steam.", plate: "Craving check: tiny plate, big feelings.",
+  brunch: "Craving check: fluffy, golden, dripping.", pizza: "Craving check: the cheese pull.",
+  coffee: "Craving check: something warm to hold.", sweet: "Craving check: dessert. May space pa.", cocktail: "Craving check: cold, bright, clinking.",
+  wine: "Craving check: one slow, swirly glass.", whisky: "Craving check: one big ice cube.", beer: "Craving check: cold, golden, foamy.",
+};
+// Tap a drawing to eat it: three bites, then it refills.
+const NOMS = [["Kagat!", "Sarap!", "Isa pa!", "Mmm!"], ["Sip!", "Ahh!", "Lamig!", "Isa pa!"]];
+function bite(button) {
+  const n = +button.dataset.bites + 1, drink = !!button.dataset.drink, g = button.querySelector(".bites");
+  const r = button.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  button.querySelector(".nom")?.remove();
+  button.dataset.bites = n > 3 ? 0 : n;
+  if (n > 3) { g.innerHTML = ""; button.classList.remove("ubos"); }
+  else {
+    // Each bite is a scalloped piece in the plate's own color.
+    const [cx, cy] = [[78, 32], [24, 40], [50, 50]][n - 1], big = 19;
+    g.insertAdjacentHTML("beforeend", n === 3 ? `<circle cx="50" cy="50" r="56"/>` : [[0, 0], [-0.7, 0.5], [0.1, 0.850], [0.7, 0.4], [-0.4, -0.7], [0.6, -0.6]].map(([dx, dy]) => `<circle cx="${cx + dx * big * 0.7}" cy="${cy + dy * big * 0.7}" r="${big * 0.62}"/>`).join(""));
+    if (n === 3) button.classList.add("ubos");
+    burst(x, y, 10, drink ? ["#fff", "#cdebf9"] : ["#e8963a", "#ffc42e", "#fff0c9"], 8);
+    drink ? glug() : munch();
+  }
+  button.insertAdjacentHTML("beforeend", `<span class="nom" aria-hidden="true">${n > 3 ? "Refill!" : n === 3 ? "Ubos!" : oneOf(NOMS[+drink])}</span>`);
+  buzz(n === 3 ? [15, 30, 40] : 18);
 }

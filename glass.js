@@ -67,6 +67,8 @@ function glassSvg(meal, answers, fresh, mix = -1, finished = false) {
     ${of(TOPPINGS).map((a) => part(a, TOPPINGS[a.key].art)).join("")}
     <path d="M92 84l26 144h64l26-144" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M142 228h16v18h28v12h-72v-12h28z" fill="#fff"/>
+    ${answers.length > 4 ? `<path class="melt" d="M112 82h74v5q0 5-5 5t-5-5q-2 22-9 22t-8-20q-2 9-7 9t-6-10q-2 32-9 32t-9-32q-3 6-8 5t-8-11z" fill="#8a55cc"/><path d="M137 92v16M168 91v9" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>` : ""}
+    <g class="frost" fill="#fff"><circle cx="112" cy="128" r="3"/><circle cx="186" cy="142" r="3.500"/><circle cx="118" cy="176" r="2.500"/><circle cx="178" cy="196" r="3"/><path class="drop" d="M187 104q5 8 0 11t-5-3 5-8z"/></g>
     <g class="face${newest ? " react" : ""}">${FACES[face]}</g>
     <g class="nap">${FACES.sleepy}<g class="zzz" fill="#fff"><text x="196" y="66">Z</text><text x="212" y="44">Z</text><text x="230" y="20">Z</text></g></g>
     ${newest ? `<g class="splash" fill="#fff"><circle cx="112" cy="80" r="5"/><circle cx="188" cy="80" r="5"/><circle cx="132" cy="72" r="4"/><circle cx="170" cy="70" r="4"/></g>` : ""}

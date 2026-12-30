@@ -7,13 +7,13 @@
 //   Another restaurant / bar -> the next one was preferred to the one skipped (half weight)
 //
 // It learns likes for a cuisine, price level, neighbourhood, guide and single place, both in
-// general and for the vibe and company chosen. The model lives in this browser only. Nothing
+// general and for the vibe, company, meal and mood chosen. The model lives in this browser only. Nothing
 // is sent anywhere.
 //
 // The answers stay in charge: what it learns can move a place by at most LEARNED_MAX points up
-// or down, which is always less than one matched answer is worth.
+// or down, which, even with the mood answers, is less than one matched main answer is worth.
 
-const LEARNED_MAX = 0.7;
+const LEARNED_MAX = 0.35;
 const RATE = 0.6, FORGET = 0.002, STORE = "taste-v1";
 
 function traits(place, a) {
@@ -24,7 +24,8 @@ function traits(place, a) {
   if (price) base.push("price:" + price);
   if (place.near) base.push("near:" + place.near);
   const crossed = base.slice(1).flatMap((t) => [`${a.vibe}|${t}`, `${a.who}|${t}`]);
-  return base.concat(crossed);
+  const mood = [a.meal, a.mood, a.noise].filter(Boolean).flatMap((m) => base.slice(2).map((t) => `${m}|${t}`));
+  return base.concat(crossed, mood);
 }
 
 class Taste {

@@ -18,6 +18,10 @@ const ART = {
   pasta: `<ellipse cx="50" cy="66" rx="38" ry="15" fill="#fff"/><path d="M24 62q26-46 52 0-26 12-52 0z" fill="#ffc42e"/><path d="M31 60q19-32 38 0M40 62q10-20 20 0" fill="none" stroke="#e8963a" stroke-width="3"/><path d="M38 44q12-14 24 0-12 10-24 0z" fill="#d6303f"/><path d="M50 36q8-10 14-2-6 8-14 2z" fill="#4caf50"/>`,
   dimsum: `<path d="M18 52h64v24q0 6-6 6H24q-6 0-6-6z" fill="#c98a4b"/><path d="M18 62h64M18 72h64" stroke="#8a5a2b" stroke-width="3"/><g fill="#fff7dd" stroke="#e8dcb5" stroke-width="2"><path d="M22 52q2-18 14-18t14 18zM50 52q2-18 14-18t14 18z"/></g><path d="M36 34v7M30 36l4 6M42 36l-4 6M64 34v7M58 36l4 6M70 36l-4 6" stroke="#d9c98f" stroke-width="2"/>`,
   plate: `<circle cx="50" cy="54" r="36" fill="#fff"/><circle cx="50" cy="54" r="25" fill="#f3e9ff"/><path d="M38 58q0-14 14-14t12 12q-2 10-14 9-12 0-12-7z" fill="#ff7a4d"/><path d="M46 46q4-14 14-12-2 12-14 12z" fill="#4caf50"/><g fill="#ffc42e"><circle cx="36" cy="68" r="3"/><circle cx="45" cy="73" r="2.500"/><circle cx="66" cy="66" r="3"/></g>`,
+  brunch: `<ellipse cx="50" cy="74" rx="38" ry="12" fill="#fff"/><g fill="#e8963a"><rect x="22" y="62" width="56" height="12" rx="6"/><rect x="24" y="50" width="52" height="12" rx="6"/><rect x="22" y="38" width="56" height="12" rx="6"/></g><path d="M22 62h56M24 50h52" stroke="#a4501f" stroke-width="2"/><path d="M27 38h46q4 8-2 9-3 0-3 7t-6 7-5-8-6-6-6 5-7 0-6-5-8-1 3-8z" fill="#ffc42e"/><rect x="42" y="29" width="17" height="11" rx="2" fill="#fff0a8"/>`,
+  coffee: `<path d="M74 46h6q10 0 10 10t-10 10h-9" fill="none" stroke="#fff" stroke-width="6"/><path d="M18 40h58q0 40-20 40H38Q18 80 18 40z" fill="#fff"/><ellipse cx="47" cy="41" rx="27" ry="7" fill="#8a4b20"/><path d="M47 45q-9-4-5-7 3-2 5 1 2-3 5-1 4 3-5 7z" fill="#fff0c9"/><path d="M36 26q-5-6 0-12M48 26q-5-6 0-12M60 26q-5-6 0-12" stroke="#ffe27a" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="16" y="82" width="62" height="6" rx="3" fill="#ffe27a"/>`,
+  pizza: `<path d="M12 28q38-22 76 0L50 90z" fill="#ffc42e"/><path d="M10 30q40-24 80 0" fill="none" stroke="#c9772f" stroke-width="11" stroke-linecap="round"/><g fill="#d6303f"><circle cx="37" cy="42" r="7"/><circle cx="61" cy="44" r="7"/><circle cx="49" cy="64" r="6"/></g><path d="M48 46q5-6 8 0-3 5-8 0zM40 56q4-5 7 0-3 4-7 0z" fill="#2fae66"/>`,
+  sweet: `<path d="M32 52h36L50 92z" fill="#e8963a"/><path d="M38 58l18 18M62 58L44 76" stroke="#a4501f" stroke-width="3"/><path d="M28 52q-4-12 8-14-2-12 12-14 0-8 6-12 2 8 8 12 8 6 4 14 12 4 6 14z" fill="#fff"/><circle cx="52" cy="13" r="6" fill="#d6203a"/>`,
   cocktail: `<path d="M22 28h56L50 58z" fill="#ff7a4d"/><path d="M16 22h68L50 60z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M50 60v24M34 85h32" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M58 40L74 12" stroke="#ffe27a" stroke-width="3"/><circle cx="66" cy="26" r="6" fill="#4caf50"/>`,
   wine: `<path d="M32 38h36q-1 20-18 20T32 38z" fill="#c2244a"/><path d="M33 16h34q6 44-17 44T33 16z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M50 60v24M35 85h30" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
   whisky: `<path d="M25 50h50l-3 28H28z" fill="#e8963a"/><rect x="36" y="42" width="17" height="17" rx="3" fill="#fff6d6" transform="rotate(-12 44 50)"/><rect x="52" y="50" width="15" height="15" rx="3" fill="#ffe3a8" transform="rotate(14 59 57)"/><path d="M20 26h60l-6 56H26z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`,
@@ -26,18 +30,19 @@ const ART = {
 
 // The first matching word wins, so the more specific ones come first.
 const ART_FOR = [
-  [/burger/i, "burger"], [/ramen|noodle|pancit|taiwanese|vietnamese/i, "noodles"], [/mexican/i, "taco"],
-  [/barbecue|grills|middle eastern|ilocano|mindanao/i, "skewer"], [/steak|meats/i, "steak"], [/japanese/i, "sushi"],
+  [/burger/i, "burger"], [/pizza/i, "pizza"], [/yakitori/i, "skewer"], [/brunch|breakfast/i, "brunch"], [/ramen|noodle|pancit|taiwanese|vietnamese/i, "noodles"], [/mexican/i, "taco"],
+  [/barbecue|grills|middle eastern|ilocano|mindanao/i, "skewer"], [/steak|meats/i, "steak"], [/japanese curry/i, "curry"], [/japanese/i, "sushi"],
   [/indian|thai/i, "curry"], [/spanish|basque/i, "pan"], [/italian/i, "pasta"], [/chinese|cantonese|^asian$/i, "dimsum"],
-  [/tasting|contemporary|creative|modern|european|french|international/i, "plate"], [/filipino/i, "rice"],
+  [/tasting|contemporary|creative|modern|european|french|bistro|international/i, "plate"], [/filipino/i, "rice"],
 ];
-const ART_FOR_BARS = [[/wine/i, "wine"], [/whisky bar/i, "whisky"], [/gastropub/i, "beer"]];
+const ART_FOR_BARS = [[/smoothie|soft-serve|yoghurt|chocolate/i, "sweet"], [/coffee|café/i, "coffee"], [/wine/i, "wine"], [/whisky (bar|and cigar)/i, "whisky"], [/gastropub/i, "beer"]];
 
-function picture(place) {
+// second: true when the place is the second stop, so a brunch café shows a cup.
+function picture(place, second) {
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   if (place.photo) {
     return `<figure class="pic photo"><img src="${esc(place.photo)}" alt="${esc(place.name)}">${place.credit ? `<figcaption>${esc(place.credit)}</figcaption>` : ""}</figure>`;
   }
-  const hit = place.style ? ART_FOR_BARS.find(([re]) => re.test(place.style)) : ART_FOR.find(([re]) => re.test(place.cuisine));
+  const hit = second && place.cafe ? [0, "coffee"] : place.style ? ART_FOR_BARS.find(([re]) => re.test(place.style)) : ART_FOR.find(([re]) => re.test(place.cuisine));
   return `<div class="pic art" aria-hidden="true"><svg viewBox="0 0 100 100">${ART[hit ? hit[1] : place.style ? "cocktail" : "plate"]}</svg></div>`;
 }

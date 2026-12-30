@@ -42,7 +42,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .choices button:active { transform: scale(.94); }
 .choices small { font-size: 16px; font-weight: 700; }
 .quiet, .quiet:hover { background: none; color: inherit; padding: 10px 6px; text-decoration: underline; text-underline-offset: 4px; }
-#panel > .quiet { display: flex; margin: 10px auto 0; }
+.under { display: flex; justify-content: center; gap: 22px; margin-top: 10px; }
+.lead { text-align: center; font-size: 18px; margin-bottom: 2px; }
 
 /* The plan */
 .done #glass { flex: none; }

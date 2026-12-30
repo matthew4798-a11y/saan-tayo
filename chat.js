@@ -54,6 +54,8 @@ const REPLIES = {
     "Close the deal": [["tito", "Dessert muna bago presyo."]],
     "Boys night out": [["tito", "Isang bote lang daw. Sure."]],
     "Titas of Manila": [["tita", "Finally, my people! May aircon ba?"]],
+    "College besties": [["ate", "Bawal pag-usapan ang thesis."], ["tito", "Kami rin, 30 years na. Drawing pa rin."]],
+    Workmates: [["ate", "Bawal ang shop talk. Five minutes lang."], ["bunso", "Mute n'yo muna si boss."]],
   },
   day: { Rough: [["ate", "Virtual hug. Kain na tayo."]], Okay: [["tito", "Okay na ang okay."]], Great: [["bunso", "Ate and left no crumbs."]] },
 };
@@ -68,7 +70,7 @@ const FORTUNES = ["May magsasabing busog na siya. Oorder pa rin ng dessert.", "F
 
 // The title people earn: a word for the budget, then one for the plot.
 const TITLE_START = { 1: "Petsa de Peligro", 2: "Keri Lang", 3: "Galante" };
-const TITLE_END = { "Date night": "Lovebirds", "Client meeting": "Boss Mode", "Night out": "Walang Uwian Club", "Kilig night": "Kilig Couple", "Close the deal": "Deal Closer", "Boys night out": "Boys Club", "Titas of Manila": "Titas of Manila" };
+const TITLE_END = { "Date night": "Lovebirds", "Client meeting": "Boss Mode", "Night out": "Walang Uwian Club", "Kilig night": "Kilig Couple", "Close the deal": "Deal Closer", "Boys night out": "Boys Club", "Titas of Manila": "Titas of Manila", "College besties": "Block Section", Workmates: "Overtime Club" };
 
 const oneOf = (list) => list[Math.floor(Math.random() * list.length)];
 function chatLine([who, text], extra = "") {

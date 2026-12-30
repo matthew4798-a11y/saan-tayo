@@ -7,20 +7,22 @@ const manilaHour = () => +new Date().toLocaleString("en-US", { hour: "numeric", 
 const guessMeal = (hour = manilaHour()) => hour >= 4 && hour < 10 ? "Breakfast" : hour >= 10 && hour < 14 ? "Lunch" : "Dinner";
 const day = (a) => a.meal !== "Dinner";
 // Someone going solo sees "Main character" in place of "Date night". Couples get a fourth plot, "Kilig night".
-// Groups also get "Boys night out" and "Titas of Manila". Clients get their own set. A plot left empty in "say" is not offered.
+// Groups get only their own four: "Boys night out", "Titas of Manila", "College besties" and "Workmates". Clients get their own set. A plot left empty in "say" is not offered.
 const solo = (a) => a.who === "Solo";
 const QUESTIONS = [
   { key: "location", label: "Location", ask: () => "Saan tayo?", options: ["Makati", "BGC", "Quezon City", "San Juan", "Manila", "Parañaque", "Las Piñas", "Alabang", "Anywhere"],
     say: () => [["Makati"], ["BGC"], ["Quezon City"], ["San Juan"], ["Manila", "The city"], ["Parañaque"], ["Las Piñas"], ["Alabang"], ["Kahit saan", "Anywhere"]] },
   { key: "who", label: "Who's going", ask: () => "Sino kasama?", options: ["Solo", "Group", "Couple", "Clients"],
     say: () => [["Just me", "Solo"], ["The barkada", "Group"], ["My person", "Couple"], ["Clients", "Strictly business"]] },
-  { key: "vibe", label: "Vibe", ask: () => "What's the plot?", options: ["Date night", "Client meeting", "Night out", "Kilig night", "Close the deal", "Boys night out", "Titas of Manila"],
+  { key: "vibe", label: "Vibe", ask: () => "What's the plot?", options: ["Date night", "Client meeting", "Night out", "Kilig night", "Close the deal", "Boys night out", "Titas of Manila", "College besties", "Workmates"],
     say: (a) => a.who === "Clients"
       ? [null, ["Good impression", "Client meeting"], ["Loosen the tie", day(a) ? "A relaxed hangout" : "Night out"], null, ["Close the deal", "Quiet enough to talk"]]
+      : a.who === "Group"
+      ? [null, null, null, null, null, [day(a) ? "Boys day out" : "Boys night out", "Loud and hungry"], ["Titas of Manila", "Good food, better chismis"],
+        ["College besties", "Same old jokes"], ["Workmates", day(a) ? "Out of office, briefly" : "Clocked out, finally"]]
       : [solo(a) ? [day(a) ? "Main character moment" : "Main character night", "A date with yourself"] : ["Holding hands", day(a) ? "A date" : "Date night"],
         ["Best behavior", "Client meeting"], day(a) ? ["Good chika", "A fun hangout"] : ["Walang uwian", "Night out"],
-        a.who === "Couple" && [day(a) ? "Kilig date" : "Kilig night", "Butterflies for two"], null,
-        a.who === "Group" && [day(a) ? "Boys day out" : "Boys night out", "Loud and hungry"], a.who === "Group" && ["Titas of Manila", "Good food, better chismis"]] },
+        a.who === "Couple" && [day(a) ? "Kilig date" : "Kilig night", "Butterflies for two"]] },
   { key: "budget", label: "Budget", ask: () => "Kumusta wallet?", options: [1, 2, 3],
     say: () => [["Petsa de peligro", "₱ under ₱500 each"], ["Doing okay", "₱₱ ₱500 to ₱1,000 each"], ["Kaka-sweldo lang", "₱₱₱ over ₱1,000 each"]] },
   { key: "choice", label: "Cuisine", ask: () => "Ano'ng cravings?", options: ["Filipino", "Japanese", "Other Asian", "Western", "Surprise me"],
@@ -53,6 +55,8 @@ const fitsVibe = (p, a) => mainCharacter(a) ? p.noise.includes("Quiet")
   : a.vibe === "Kilig night" ? p.vibe.includes("Date night") && p.noise.includes("Quiet") // a date place that is also cozy
   : a.vibe === "Close the deal" ? p.vibe.includes("Client meeting") && p.noise.includes("Quiet")
   : a.vibe === "Boys night out" ? p.vibe.includes("Night out") && !p.vibe.includes("Date night")
+  : a.vibe === "College besties" ? p.vibe.includes("Night out") && p.noise.includes("Lively") // fun and loud, dates or not
+  : a.vibe === "Workmates" ? p.who.includes("Group") && (p.vibe.includes("Client meeting") || p.noise.length > 1) // presentable or easygoing, for a mixed crowd
   : a.vibe === "Titas of Manila" ? p.noise.includes("Quiet") && p.who.includes("Group") // easy to talk in, and fits everyone
   : p.vibe.includes(a.vibe);
 // Clients suit any place that is good for a client meeting.
@@ -152,7 +156,7 @@ function drawQuest(meal) {
 }
 
 const COMPANY = { Solo: "going solo", Group: "a group", Couple: "a couple", Clients: "clients" };
-const vibeWords = (a) => ({ "Date night": solo(a) ? `a main character ${day(a) ? "moment" : "night"}` : day(a) ? "a date" : "date night", "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out", "Kilig night": day(a) ? "a kilig date" : "a kilig night", "Close the deal": "closing the deal", "Boys night out": day(a) ? "a boys day out" : "a boys night out", "Titas of Manila": "the Titas of Manila" })[a.vibe];
+const vibeWords = (a) => ({ "Date night": solo(a) ? `a main character ${day(a) ? "moment" : "night"}` : day(a) ? "a date" : "date night", "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out", "Kilig night": day(a) ? "a kilig date" : "a kilig night", "Close the deal": "closing the deal", "Boys night out": day(a) ? "a boys day out" : "a boys night out", "Titas of Manila": "the Titas of Manila", "College besties": "college besties", "Workmates": "workmates" })[a.vibe];
 const join = (w, last) => (w.length > 1 ? w.slice(0, -1).join(", ") + ` ${last} ` + w[w.length - 1] : w[0]);
 
 function moodReason(p, a) {
@@ -346,7 +350,7 @@ function drawQuestion() {
     ${said ? chatLine(said) : ""}
     ${step === MAIN ? `<p class="lead">Your glass is full. One topping?</p>` : ""}
     <h2 tabindex="-1" aria-label="Question ${step + 1} of ${QUESTIONS.length}. ${esc(ask)}">${esc(ask)}</h2>
-    <div class="choices${q.options.length > 6 ? " many" : ""}">${q.options.map((o, i) => !say[i] ? "" : `
+    <div class="choices${say.filter(Boolean).length > 6 ? " many" : ""}">${q.options.map((o, i) => !say[i] ? "" : `
       <button style="--i:${i}" data-choose="${i}" aria-pressed="${answers[q.key] === o}">${esc(say[i][0])}${say[i][1] ? `<small>${esc(say[i][1])}</small>` : ""}</button>`).join("")}
     </div>
     <div class="under">${step ? `<button class="quiet" data-do="back">Back</button>` : ""}

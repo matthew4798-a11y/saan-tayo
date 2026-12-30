@@ -118,23 +118,26 @@ function widen() {
   widened = true;
 }
 
-function drawPlaques() {
+let lastCount = 0;
+function drawGlass() {
   const done = QUESTIONS.filter((q) => q.key in answers);
-  $("plaques").innerHTML = done.length
-    ? done.map((q) => `<li>${esc(q.key === "budget" ? SIGNS[answers.budget] : answers[q.key])}</li>`).join("")
-    : `<li class="empty">Your answers ride here</li>`;
-  $("jeep").classList.toggle("lit", step === QUESTIONS.length);
+  const finished = step === QUESTIONS.length;
+  const added = done.length > lastCount;
+  $("glass").innerHTML = glassSvg(done.map((q) => (q.key === "budget" ? SIGNS[answers.budget] : answers[q.key])), added);
+  document.body.classList.toggle("done", finished);
+  document.body.classList.toggle("fresh-plan", finished && added);
+  lastCount = done.length;
 }
 
 function drawQuestion() {
   const q = QUESTIONS[step];
   $("panel").innerHTML = `
-    <p class="step">Question ${step + 1} of ${QUESTIONS.length}</p>
-    <h2 tabindex="-1">${esc(q.ask)}</h2>
+    <h2 tabindex="-1" aria-label="Question ${step + 1} of ${QUESTIONS.length}. ${esc(q.ask)}">${esc(q.ask)}</h2>
     <div class="choices">${q.options.map((o, i) => `
       <button data-choose="${i}" aria-pressed="${answers[q.key] === o}">${q.key === "budget" ? `${SIGNS[o]}<small>${PESOS[o]}</small>` : esc(o)}</button>`).join("")}
     </div>
-    ${step ? `<div class="row"><button data-do="back">Back</button></div>` : ""}`;
+    ${step ? `<button class="quiet" data-do="back">Back</button>` : ""}`;
+  $("after").innerHTML = "";
 }
 
 function drawResult() {
@@ -151,37 +154,38 @@ function drawResult() {
   }
   const bar = bars[barAt];
   $("panel").innerHTML = `
-    <h2 tabindex="-1">Go here tonight</h2>
+    <h2 class="sr" tabindex="-1">Your plan for tonight</h2>
     ${note}
     <ol class="plan">
       <li class="stop dinner">
         <p class="when">Dinner, around 7 PM</p>
         <h3>${esc(top.name)}</h3>
         <p class="facts">${facts(top)}</p>${extra(top)}
-        <p>${esc(reason(top, answers))}</p>
-        <a class="map" data-like="dinner" href="${esc(mapLink(top))}" target="_blank" rel="noopener" aria-label="Map of ${esc(top.name)}">Map</a>
-        ${ranked.length > 1 ? `<button data-do="again">Another restaurant</button>` : ""}
+        <p class="why">${esc(reason(top, answers))}</p>
+        <div class="act"><a class="map" data-like="dinner" href="${esc(mapLink(top))}" target="_blank" rel="noopener" aria-label="Map of ${esc(top.name)}">Map</a>
+        ${ranked.length > 1 ? `<button class="quiet" data-do="again">Another restaurant</button>` : ""}</div>
       </li>
       ${bar ? `<li class="stop bar">
         <p class="when">Then drinks, around 9 PM</p>
         <h3>${esc(bar.name)}</h3>
         <p class="facts">${esc(bar.location)}, ${esc(bar.style)}</p>${extra(bar)}
-        <p>${esc(barReason(bar, top, answers))}</p>
-        <a class="map" data-like="bar" href="${esc(mapLink(bar))}" target="_blank" rel="noopener" aria-label="Map of ${esc(bar.name)}">Map</a>
-        ${bars.length > 1 ? `<button data-do="bar">Another bar</button>` : ""}
+        <p class="why">${esc(barReason(bar, top, answers))}</p>
+        <div class="act"><a class="map" data-like="bar" href="${esc(mapLink(bar))}" target="_blank" rel="noopener" aria-label="Map of ${esc(bar.name)}">Map</a>
+        ${bars.length > 1 ? `<button class="quiet" data-do="bar">Another bar</button>` : ""}</div>
       </li>` : ""}
     </ol>
-    ${bar ? `<a class="map route" data-like="both" href="${esc(routeLink(top, bar))}" target="_blank" rel="noopener">Directions from dinner to the bar</a>` : ""}
+    ${bar ? `<a class="map route" data-like="both" href="${esc(routeLink(top, bar))}" target="_blank" rel="noopener">Directions from dinner to the bar</a>` : ""}`;
+  $("after").innerHTML = `
     ${backups.length ? `<details class="more"><summary>Dinner full? See ${backups.length === 1 ? "a backup" : "two backups"}</summary><div class="backups">${backups.map((p) => `
       <article class="backup"><h3>${esc(p.name)}</h3><p class="facts">${facts(p)}</p>${extra(p)}<p>${esc(reason(p, answers))}</p>
       <button data-use="${ranked.indexOf(p)}" aria-label="Use ${esc(p.name)} for dinner">Use this one</button></article>`).join("")}</div></details>` : ""}
     <p class="sub">Change an answer</p>
-    <div class="row edit">${QUESTIONS.map((q, i) => `<button data-go="${i}">${q.label}</button>`).join("")}<button data-do="restart">Start over</button></div>
-    ${taste.n ? `<p class="learned">Suggestions are learning from ${taste.n} ${taste.n === 1 ? "choice" : "choices"} on this device.<br><button data-do="forget">Forget my choices</button></p>` : ""}`;
+    <div class="edit">${QUESTIONS.map((q, i) => `<button data-go="${i}">${q.label}</button>`).join("")}<button data-do="restart">Start over</button></div>
+    ${taste.n ? `<p class="learned">Suggestions are learning from ${taste.n} ${taste.n === 1 ? "choice" : "choices"} on this device.<br><button class="quiet" data-do="forget">Forget my choices</button></p>` : ""}`;
 }
 
 function draw(focus = true) {
-  drawPlaques();
+  drawGlass();
   step < QUESTIONS.length ? drawQuestion() : drawResult();
   if (focus) {
     $("panel").querySelector("h2").focus({ preventScroll: true });
@@ -206,7 +210,7 @@ function likeBar() {
   if (bars.length > 1) teach(bars[barAt], bars[(barAt + 1) % bars.length]);
 }
 
-$("panel").addEventListener("click", (e) => {
+document.querySelector("main").addEventListener("click", (e) => {
   const like = e.target.closest("[data-like]");
   if (like) {
     if (like.dataset.like !== "bar") likeDinner();

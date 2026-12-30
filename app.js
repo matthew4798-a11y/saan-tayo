@@ -3,6 +3,7 @@
 // The ones marked "topping" are optional: people can skip them and go straight to the plan.
 const day = (a) => a.meal !== "Dinner";
 // Someone going solo sees "Main character" in place of "Date night". Couples get a fourth plot, "Kilig night".
+// Groups also get "Boys night out" and "Titas of Manila". Clients get their own set. A plot left empty in "say" is not offered.
 const solo = (a) => a.who === "Solo";
 const QUESTIONS = [
   { key: "meal", label: "Meal", ask: () => "What are we feeding you?", options: ["Breakfast", "Lunch", "Dinner"],
@@ -11,13 +12,17 @@ const QUESTIONS = [
     say: () => [["Makati"], ["BGC"], ["Alabang"], ["Quezon City"], ["Kahit saan", "Anywhere"]] },
   { key: "budget", label: "Budget", ask: () => "How's your wallet feeling?", options: [1, 2, 3],
     say: () => [["Petsa de peligro", "₱ under ₱500 each"], ["Doing okay", "₱₱ ₱500 to ₱1,000 each"], ["Kaka-sweldo lang", "₱₱₱ over ₱1,000 each"]] },
-  { key: "who", label: "Who's going", ask: () => "Who's coming with?", options: ["Solo", "Group", "Couple"],
-    say: () => [["Just me", "Solo"], ["The barkada", "Group"], ["Me and my person", "Couple"]] },
+  { key: "who", label: "Who's going", ask: () => "Who's coming with?", options: ["Solo", "Group", "Couple", "Clients"],
+    say: () => [["Just me", "Solo"], ["The barkada", "Group"], ["Me and my person", "Couple"], ["Clients", "Strictly business"]] },
   { key: "choice", label: "Cuisine", ask: () => "What is your tummy asking for?", options: ["Filipino", "Japanese", "Other Asian", "Western", "Surprise me"],
     say: () => [["Filipino"], ["Japanese"], ["Other Asian"], ["Western"], ["Ikaw bahala", "Surprise me"]] },
-  { key: "vibe", label: "Vibe", ask: () => "So what's the plot?", options: ["Date night", "Client meeting", "Night out", "Kilig night"],
-    say: (a) => [solo(a) ? [day(a) ? "Main character moment" : "Main character night", "A date with yourself"] : ["Holding hands", day(a) ? "A date" : "Date night"], ["Best behavior", "Client meeting"], day(a) ? ["Good chika", "A fun hangout"] : ["Walang uwian", "Night out"],
-      a.who === "Couple" && [day(a) ? "Kilig date" : "Kilig night", "Butterflies for two"]] },
+  { key: "vibe", label: "Vibe", ask: () => "So what's the plot?", options: ["Date night", "Client meeting", "Night out", "Kilig night", "Close the deal", "Boys night out", "Titas of Manila"],
+    say: (a) => a.who === "Clients"
+      ? [null, ["Good impression", "Client meeting"], ["Loosen the tie", day(a) ? "A relaxed hangout" : "Night out"], null, ["Close the deal", "Quiet enough to talk"]]
+      : [solo(a) ? [day(a) ? "Main character moment" : "Main character night", "A date with yourself"] : ["Holding hands", day(a) ? "A date" : "Date night"],
+        ["Best behavior", "Client meeting"], day(a) ? ["Good chika", "A fun hangout"] : ["Walang uwian", "Night out"],
+        a.who === "Couple" && [day(a) ? "Kilig date" : "Kilig night", "Butterflies for two"], null,
+        a.who === "Group" && [day(a) ? "Boys day out" : "Boys night out", "Loud and hungry"], a.who === "Group" && ["Titas of Manila", "Good food, better chismis"]] },
   { key: "day", label: "Your day", topping: true, ask: (a) => (a.meal === "Breakfast" ? "How did you wake up?" : "How's your day, really?"), options: ["Rough", "Okay", "Great"],
     say: () => [["Don't ask", "Rough"], ["Keri lang", "Okay"], ["Nailed it", "Great"]] },
   { key: "mood", label: "Occasion", topping: true, ask: () => "What are we eating for?", options: ["Celebrating", "Unwinding", "Just hungry"],
@@ -29,7 +34,7 @@ const QUESTIONS = [
 ];
 const MAIN = QUESTIONS.filter((q) => !q.topping).length;
 // Words written beside the glass.
-const TAGS = { Rough: "Rough day", Okay: "Okay day", Great: "Great day", Comfort: "Comfort food", New: "Plot twist", Either: "" };
+const TAGS = { Clients: "Clients", Rough: "Rough day", Okay: "Okay day", Great: "Great day", Comfort: "Comfort food", New: "Plot twist", Either: "" };
 const PESOS = { 1: "Under ₱500", 2: "₱500 to ₱1,000", 3: "Over ₱1,000" };
 const SIGNS = { 1: "₱", 2: "₱₱", 3: "₱₱₱", 4: "₱₱₱₱" };
 const POINTS = { choice: 3, who: 2, vibe: 2 };
@@ -46,12 +51,17 @@ const TIE = 0.05;         // a little chance, so equal places take turns
 const mainCharacter = (a) => solo(a) && a.vibe === "Date night";
 const fitsVibe = (p, a) => mainCharacter(a) ? p.noise.includes("Quiet")
   : a.vibe === "Kilig night" ? p.vibe.includes("Date night") && p.noise.includes("Quiet") // a date place that is also cozy
+  : a.vibe === "Close the deal" ? p.vibe.includes("Client meeting") && p.noise.includes("Quiet")
+  : a.vibe === "Boys night out" ? p.vibe.includes("Night out") && !p.vibe.includes("Date night")
+  : a.vibe === "Titas of Manila" ? p.noise.includes("Quiet") && p.who.includes("Group") // easy to talk in, and fits everyone
   : p.vibe.includes(a.vibe);
+// Clients suit any place that is good for a client meeting.
+const fitsWho = (p, a) => a.who === "Clients" ? p.vibe.includes("Client meeting") : p.who.includes(a.who);
 
 function score(place, a) {
   let points = 0;
   if (a.choice === "Surprise me" || place.choice === a.choice) points += POINTS.choice;
-  if (place.who.includes(a.who)) points += POINTS.who;
+  if (fitsWho(place, a)) points += POINTS.who;
   if (fitsVibe(place, a)) points += POINTS.vibe;
   return points;
 }
@@ -83,7 +93,7 @@ function rank(a, on = today()) {
 // It must be in the same area as the meal; vibe, company and neighbourhood add points.
 function barScore(bar, dinner, a) {
   return (fitsVibe(bar, a) ? BAR_POINTS.vibe : 0)
-    + (bar.who.includes(a.who) ? BAR_POINTS.who : 0)
+    + (fitsWho(bar, a) ? BAR_POINTS.who : 0)
     + (bar.near && bar.near === dinner.near ? BAR_POINTS.near : 0);
 }
 function rankBars(dinner, a, on = today()) {
@@ -95,8 +105,8 @@ function rankBars(dinner, a, on = today()) {
     .map((x) => x.bar);
 }
 
-const COMPANY = { Solo: "going solo", Group: "a group", Couple: "a couple" };
-const vibeWords = (a) => ({ "Date night": solo(a) ? `a main character ${day(a) ? "moment" : "night"}` : day(a) ? "a date" : "date night", "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out", "Kilig night": day(a) ? "a kilig date" : "a kilig night" })[a.vibe];
+const COMPANY = { Solo: "going solo", Group: "a group", Couple: "a couple", Clients: "clients" };
+const vibeWords = (a) => ({ "Date night": solo(a) ? `a main character ${day(a) ? "moment" : "night"}` : day(a) ? "a date" : "date night", "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out", "Kilig night": day(a) ? "a kilig date" : "a kilig night", "Close the deal": "closing the deal", "Boys night out": day(a) ? "a boys day out" : "a boys night out", "Titas of Manila": "the Titas of Manila" })[a.vibe];
 const MOODS = { Rough: "a rough day", Great: "a great day", Celebrating: "celebrating", Unwinding: "unwinding", "Just hungry": "a quick hunger fix", Quiet: "keeping it quiet", Lively: "getting loud", Comfort: "comfort food", New: "trying something new" };
 const join = (w, last) => (w.length > 1 ? w.slice(0, -1).join(", ") + ` ${last} ` + w[w.length - 1] : w[0]);
 
@@ -110,7 +120,7 @@ function moodReason(p, a) {
 function reason(place, a) {
   const hits = [], misses = [];
   if (a.choice !== "Surprise me") (place.choice === a.choice ? hits : misses).push(a.choice + " food");
-  (place.who.includes(a.who) ? hits : misses).push(COMPANY[a.who]);
+  (fitsWho(place, a) ? hits : misses).push(COMPANY[a.who]);
   (fitsVibe(place, a) ? hits : misses).push(vibeWords(a));
   if (!hits.length) return "Within your budget, but not a close match for your main answers." + moodReason(place, a);
   return `Fits ${join(hits, "and")}` + (misses.length ? `, but not matched for ${join(misses, "or")}.` : ", and your budget.") + moodReason(place, a);
@@ -119,7 +129,7 @@ function reason(place, a) {
 function barReason(bar, dinner, a) {
   const hits = [];
   if (fitsVibe(bar, a)) hits.push(vibeWords(a));
-  if (bar.who.includes(a.who)) hits.push(COMPANY[a.who]);
+  if (fitsWho(bar, a)) hits.push(COMPANY[a.who]);
   const near = bar.near && bar.near === dinner.near ? ` Both stops are around ${bar.near}.` : "";
   return (hits.length ? `Good for ${join(hits, "and")}.` : `In ${bar.location}, though not a close match for your main answers.`) + near + moodReason(bar, a);
 }
@@ -144,7 +154,7 @@ let barAt = 0;       // which bar follows it
 let widened = false; // true once we look outside the chosen location
 
 try { answers = JSON.parse(sessionStorage.getItem("answers")) || {}; } catch {}
-for (const q of QUESTIONS) if (!q.options.includes(answers[q.key])) delete answers[q.key];
+for (const q of QUESTIONS) if (!q.options.includes(answers[q.key]) || !q.say(answers)[q.options.indexOf(answers[q.key])]) delete answers[q.key];
 
 // "skip" is set when someone goes to the plan without the toppings.
 const nextOpen = () => { const i = QUESTIONS.findIndex((q) => !(q.key in answers) && !(q.topping && answers.skip)); return i < 0 ? QUESTIONS.length : i; };
@@ -242,7 +252,7 @@ function drawGlass() {
   const done = QUESTIONS.filter((q) => q.key in answers);
   const finished = step === QUESTIONS.length && reveal !== "mix" && reveal !== "roll";
   const added = done.length > lastCount;
-  $("glass").innerHTML = glassSvg(done.map((q) => ({ key: q.key, value: answers[q.key], text: q.key === "budget" ? SIGNS[answers.budget] : q.key === "vibe" && mainCharacter(answers) ? "Main character" : answers[q.key] === "Kilig night" ? (day(answers) ? "Kilig date" : "Kilig night") : TAGS[answers[q.key]] ?? q.say(answers)[q.options.indexOf(answers[q.key])].slice(-1)[0] })), added, reveal === "mix" ? mixes : reveal === "roll" ? 3 : -1);
+  $("glass").innerHTML = glassSvg(done.map((q) => ({ key: q.key, value: answers[q.key], text: q.key === "budget" ? SIGNS[answers.budget] : q.key === "vibe" && mainCharacter(answers) ? "Main character" : q.key === "vibe" && q.options.indexOf(answers.vibe) > 2 ? q.say(answers)[q.options.indexOf(answers.vibe)][0] : TAGS[answers[q.key]] ?? q.say(answers)[q.options.indexOf(answers[q.key])].slice(-1)[0] })), added, reveal === "mix" ? mixes : reveal === "roll" ? 3 : -1);
   document.body.classList.toggle("done", finished);
   document.body.classList.toggle("fresh-plan", finished && landed);
   document.body.classList.toggle("rolling", reveal === "roll");
@@ -354,7 +364,9 @@ document.querySelector("main").addEventListener("click", (e) => {
   if (b.dataset.choose) {
     const q = QUESTIONS[step];
     answers[q.key] = q.options[b.dataset.choose];
-    if (answers.vibe === "Kilig night" && answers.who !== "Couple") answers.vibe = "Date night";
+    // A plot that no longer suits the company gets asked again.
+    const plot = QUESTIONS.find((x) => x.key === "vibe");
+    if (answers.vibe && !plot.say(answers)[plot.options.indexOf(answers.vibe)]) delete answers.vibe;
     step = nextOpen();
     if (step === QUESTIONS.length) toPlan();
   } else if (b.dataset.go) step = +b.dataset.go;

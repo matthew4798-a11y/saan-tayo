@@ -40,16 +40,35 @@ function wobble(kind = "gulp") {
 // A small buzz on phones that allow it.
 const buzz = (p) => { if (!calm()) navigator.vibrate?.(p); };
 
-// Sounds are made on the spot and stay off until someone turns them on.
-let sound = false, audio;
+// Sounds are made on the spot and are always on. Browsers keep a page silent until the first tap.
+let audio;
+function wake() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio || !navigator.userActivation?.hasBeenActive && navigator.userActivation) return false;
+  audio = audio || new Audio();
+  if (audio.state !== "running") audio.resume().catch(() => {});
+  return true;
+}
 function note(freq, at = 0, long = 0.18, type = "triangle", loud = 0.16) {
-  if (!sound) return;
-  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  if (!wake()) return;
   const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
   o.type = type; o.frequency.setValueAtTime(freq, t);
   g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(0.001, t + long);
   o.connect(g).connect(audio.destination); o.start(t); o.stop(t + long);
 }
+// Every tap makes a soft bubble pop and a tiny buzz. Louder moments add their own sound on top.
+function pop() {
+  if (!wake()) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime, f = 300 + Math.random() * 140;
+  o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2.800, t + 0.07);
+  g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(0.28, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.12);
+}
+addEventListener("click", (e) => {
+  if (!e.target.closest?.("button, a, summary, #glass")) return;
+  pop();
+  buzz(10);
+}, true);
 const SCALE = [392, 440, 494, 587, 659, 784, 880, 988, 1175, 1319];
 const plink = (i) => { note(SCALE[i % 10]); note(SCALE[i % 10] * 2, 0.05, 0.12, "sine", 0.06); };
 const tick = () => note(240, 0, 0.05, "square", 0.05);

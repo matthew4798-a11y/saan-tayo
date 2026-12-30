@@ -10,8 +10,8 @@ const day = (a) => a.meal !== "Dinner";
 // Groups also get "Boys night out" and "Titas of Manila". Clients get their own set. A plot left empty in "say" is not offered.
 const solo = (a) => a.who === "Solo";
 const QUESTIONS = [
-  { key: "location", label: "Location", ask: () => "Saan tayo?", options: ["Makati", "BGC", "Alabang", "Quezon City", "Anywhere"],
-    say: () => [["Makati"], ["BGC"], ["Alabang"], ["Quezon City"], ["Kahit saan", "Anywhere"]] },
+  { key: "location", label: "Location", ask: () => "Saan tayo?", options: ["Makati", "BGC", "Quezon City", "San Juan", "Manila", "Parañaque", "Las Piñas", "Alabang", "Anywhere"],
+    say: () => [["Makati"], ["BGC"], ["Quezon City"], ["San Juan"], ["Manila", "The city"], ["Parañaque"], ["Las Piñas"], ["Alabang"], ["Kahit saan", "Anywhere"]] },
   { key: "who", label: "Who's going", ask: () => "Sino kasama?", options: ["Solo", "Group", "Couple", "Clients"],
     say: () => [["Just me", "Solo"], ["The barkada", "Group"], ["My person", "Couple"], ["Clients", "Strictly business"]] },
   { key: "vibe", label: "Vibe", ask: () => "What's the plot?", options: ["Date night", "Client meeting", "Night out", "Kilig night", "Close the deal", "Boys night out", "Titas of Manila"],
@@ -78,7 +78,7 @@ function extras(place, a) {
 }
 // Places listed as closed today (in Manila) are left out.
 const serves = (p, meal) => p.meals ? p.meals.includes(meal) : meal === "Dinner" || (meal === "Lunch" && !p.dinnerOnly);
-const open = (p, on) => p.closed !== on && (!p.only || p.only === on);
+const open = (p, on) => ![].concat(p.closed || []).includes(on) && (!p.only || p.only === on);
 const today = () => new Date().toLocaleDateString("en-US", { weekday: "long", timeZone: "Asia/Manila" }) + "s";
 function rank(a, on = today()) {
   return RESTAURANTS
@@ -96,7 +96,7 @@ function barScore(bar, dinner, a) {
     + (bar.near && bar.near === dinner.near ? BAR_POINTS.near : 0);
 }
 function rankBars(dinner, a, on = today()) {
-  const pool = day(a) ? CAFES.concat(RESTAURANTS.filter((p) => p.cafe)) : BARS;
+  const pool = day(a) ? CAFES.concat(RESTAURANTS.filter((p) => p.cafe)) : BARS.concat(RESTAURANTS.filter((p) => p.bar));
   return pool
     .filter((b) => b.location === dinner.location && b !== dinner && open(b, on))
     .map((bar) => ({ bar, points: barScore(bar, dinner, a) + moodScore(bar, a) + (day(a) && !/^Plateful/.test(bar.guide) ? LISTED : 0) + taste.points(bar, a) + TIE * Math.random() }))
@@ -184,7 +184,7 @@ const routeLink = (from, to) => `https://www.google.com/maps/dir/?api=1&origin=$
 
 // The link's words say honestly where it goes.
 const GUIDES = [[/instagram\.com/, "Instagram"], [/facebook\.com/, "Facebook"], [/guide\.michelin/, "Michelin page"], [/tatlerasia\.com\/dining\/food\//, "Tatler article"], [/tatlerasia\.com/, "Tatler page"], [/plateful\.ph/, "Plateful page"],
-  [/primer\.com|remyeats|thebeat|bistroedit|anotsopopularkid|theartling|filipinoart|spot\.ph|mb\.com|quezoncity\.gov|prosperna/, "Read about it"], [/molito\.com/, "Mall page"]];
+  [/primer\.com|remyeats|thebeat|bistroedit|anotsopopularkid|theartling|filipinoart|spot\.ph|mb\.com|quezoncity\.gov|prosperna|overheremanila|wowmanila|wanderlog|freecityguides|restaurantguru|crownasia|dmcihomes|tribune|manilabarsandclubs|rooftopguide|whatsonmnl|zoytotheworld|ldltravel/, "Read about it"], [/molito\.com/, "Mall page"], [/opentable\.com/, "OpenTable page"]];
 const linkTo = (p, like = "") => p.link ? `<a class="map"${like && ` data-like="${like}"`} href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="${esc(p.name)}: ${linkWord(p)}">${linkWord(p)}</a>` : "";
 const linkWord = (p) => (GUIDES.find(([re]) => re.test(p.link)) || [0, "Website"])[1];
 
@@ -193,7 +193,7 @@ const linkWord = (p) => (GUIDES.find(([re]) => re.test(p.link)) || [0, "Website"
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-const extra = (p) => (p.guide || p.closed || p.only) ? `<p class="facts">${esc([p.guide, p.closed && `listed as closed on ${p.closed}`, p.only && `${p.only} only`].filter(Boolean).join(", "))}</p>` : "";
+const extra = (p) => (p.guide || p.closed || p.only) ? `<p class="facts">${esc([p.guide, p.closed && `listed as closed on ${[].concat(p.closed).join(" and ")}`, p.only && `${p.only} only`].filter(Boolean).join(", "))}</p>` : "";
 
 let answers = {};
 let step = 0;
@@ -346,7 +346,7 @@ function drawQuestion() {
     ${said ? chatLine(said) : ""}
     ${step === MAIN ? `<p class="lead">Your glass is full. One topping?</p>` : ""}
     <h2 tabindex="-1" aria-label="Question ${step + 1} of ${QUESTIONS.length}. ${esc(ask)}">${esc(ask)}</h2>
-    <div class="choices">${q.options.map((o, i) => !say[i] ? "" : `
+    <div class="choices${q.options.length > 6 ? " many" : ""}">${q.options.map((o, i) => !say[i] ? "" : `
       <button style="--i:${i}" data-choose="${i}" aria-pressed="${answers[q.key] === o}">${esc(say[i][0])}${say[i][1] ? `<small>${esc(say[i][1])}</small>` : ""}</button>`).join("")}
     </div>
     <div class="under">${step ? `<button class="quiet" data-do="back">Back</button>` : ""}
@@ -582,11 +582,6 @@ $("glass").addEventListener("pointermove", (e) => {
   if (stirred > 420) { stirred = 0; if (!mixOnce()) draw(false); }
 });
 $("glass").addEventListener("pointerleave", () => { spoon = null; });
-$("sound").addEventListener("click", () => {
-  sound = !sound;
-  $("sound").setAttribute("aria-pressed", sound);
-  plink(3);
-});
 
 $("count").textContent = `${RESTAURANTS.length} restaurants and brunch spots, ${CAFES.length} coffee shops and ${BARS.length} bars`;
 step = nextOpen();

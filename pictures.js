@@ -34,9 +34,9 @@ const ART_FOR = [
   [/burger/i, "burger"], [/pizza/i, "pizza"], [/yakitori/i, "skewer"], [/brunch|breakfast/i, "brunch"], [/ramen|noodle|pancit|taiwanese|vietnamese/i, "noodles"], [/mexican/i, "taco"],
   [/barbecue|grills|middle eastern|ilocano|mindanao/i, "skewer"], [/steak|meats/i, "steak"], [/japanese curry/i, "curry"], [/japanese/i, "sushi"],
   [/indian|thai/i, "curry"], [/spanish|basque/i, "pan"], [/italian/i, "pasta"], [/chinese|cantonese|^asian$/i, "dimsum"],
-  [/tasting|contemporary|creative|modern|european|french|bistro|international/i, "plate"], [/filipino/i, "rice"],
+  [/tasting|contemporary|creative|modern|european|french|bistro|international/i, "plate"], [/filipino/i, "rice"], [/asian/i, "dimsum"],
 ];
-const ART_FOR_BARS = [[/smoothie|soft-serve|yoghurt|chocolate/i, "sweet"], [/coffee|café/i, "coffee"], [/wine/i, "wine"], [/whisky (bar|and cigar)/i, "whisky"], [/gastropub/i, "beer"]];
+const ART_FOR_BARS = [[/matcha|smoothie|soft-serve|yoghurt|chocolate/i, "sweet"], [/coffee|café/i, "coffee"], [/wine/i, "wine"], [/whisky (bar|and cigar)/i, "whisky"], [/pub|beer/i, "beer"]];
 
 // second: true when the place is the second stop, so a brunch café shows a cup.
 function picture(place, second) {
@@ -44,6 +44,6 @@ function picture(place, second) {
   if (place.photo) {
     return `<figure class="pic photo"><img src="${esc(place.photo)}" alt="${esc(place.name)}">${place.credit ? `<figcaption>${esc(place.credit)}</figcaption>` : ""}</figure>`;
   }
-  const hit = place.art ? [0, place.art] : second && place.cafe ? [0, "coffee"] : place.style ? ART_FOR_BARS.find(([re]) => re.test(place.style)) : ART_FOR.find(([re]) => re.test(place.cuisine));
+  const hit = place.art ? [0, place.art] : second && place.bar ? [0, "beer"] : second && place.cafe ? [0, "coffee"] : place.style ? ART_FOR_BARS.find(([re]) => re.test(place.style)) : ART_FOR.find(([re]) => re.test(place.cuisine));
   return `<div class="pic art" aria-hidden="true"><svg viewBox="0 0 100 100">${ART[hit ? hit[1] : place.style ? "cocktail" : "plate"]}</svg></div>`;
 }

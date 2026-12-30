@@ -15,7 +15,7 @@ in Manila and can be changed at the top of the page.
 - `glass.js` draws the halo-halo glass, including the mixing before the plan is revealed.
 - `pictures.js` draws the picture beside each name, or shows a real photo if a place has one.
 - `chat.js` holds the group chat's jokes, the titles and Halo's fortunes. Edit the lines freely.
-- `fun.js` holds the sprinkles, sounds (off until tapped), vibration and other small animations.
+- `fun.js` holds the sprinkles, tap sounds (always on), vibration and other small animations.
 - `style.css` holds the look.
 
 Before sharing it publicly: check opening hours, confirm the burger branches

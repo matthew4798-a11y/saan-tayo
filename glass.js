@@ -37,6 +37,6 @@ function glassSvg(answers, fresh) {
     ${of(TOPPINGS).filter((a) => a.key !== "noise").map((a) => part(a, TOPPINGS[a.key].art)).join("")}
     <path d="M92 84l26 144h64l26-144" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M142 228h16v18h28v12h-72v-12h28z" fill="#fff"/>
-    ${of(LAYERS).map((a) => `<text x="${a.key === "vibe" ? 236 : 219}" y="${LAYERS[a.key].y}">${esc(a.text)}</text>`).join("")}
+    ${of(LAYERS).map((a) => `<text x="${a.key === "vibe" ? 222 : 219}" y="${LAYERS[a.key].y}">${esc(a.text)}</text>`).join("")}
     ${of(TOPPINGS).map((a) => `<text x="78" y="${TOPPINGS[a.key].y}" text-anchor="end">${esc(a.text)}</text>`).join("")}</svg>`;
 }

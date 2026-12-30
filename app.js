@@ -2,6 +2,8 @@
 // the big words, then the plain meaning. Change the wording freely, but keep "options" as it is.
 // The ones marked "topping" are optional: people can skip them and go straight to the plan.
 const day = (a) => a.meal !== "Dinner";
+// Someone going solo sees "Main character" in place of "Date night".
+const solo = (a) => a.who === "Solo";
 const QUESTIONS = [
   { key: "meal", label: "Meal", ask: () => "What are we feeding you?", options: ["Breakfast", "Lunch", "Dinner"],
     say: () => [["Breakfast", "Gising na!"], ["Lunch", "Tanghalian time"], ["Dinner", "Plus a bar after"]] },
@@ -14,9 +16,9 @@ const QUESTIONS = [
   { key: "choice", label: "Cuisine", ask: () => "What is your tummy asking for?", options: ["Filipino", "Japanese", "Other Asian", "Western", "Surprise me"],
     say: () => [["Filipino"], ["Japanese"], ["Other Asian"], ["Western"], ["Ikaw bahala", "Surprise me"]] },
   { key: "vibe", label: "Vibe", ask: () => "So what's the plot?", options: ["Date night", "Client meeting", "Night out"],
-    say: (a) => [["Kilig", day(a) ? "A date" : "Date night"], ["Best behavior", "Client meeting"], day(a) ? ["Good chika", "A fun hangout"] : ["Walang uwian", "Night out"]] },
+    say: (a) => [solo(a) ? [day(a) ? "Main character moment" : "Main character night", "A date with yourself"] : ["Kilig", day(a) ? "A date" : "Date night"], ["Best behavior", "Client meeting"], day(a) ? ["Good chika", "A fun hangout"] : ["Walang uwian", "Night out"]] },
   { key: "day", label: "Your day", topping: true, ask: (a) => (a.meal === "Breakfast" ? "How did you wake up?" : "How's your day, really?"), options: ["Rough", "Okay", "Great"],
-    say: () => [["Don't ask", "Rough"], ["Keri lang", "Okay"], ["Main character", "Great"]] },
+    say: () => [["Don't ask", "Rough"], ["Keri lang", "Okay"], ["Nailed it", "Great"]] },
   { key: "mood", label: "Occasion", topping: true, ask: () => "What are we eating for?", options: ["Celebrating", "Unwinding", "Just hungry"],
     say: () => [["Deserve ko 'to", "Celebrating"], ["Hinga muna", "Unwinding"], ["Gutom lang", "Just hungry"]] },
   { key: "noise", label: "Noise", topping: true, ask: () => "How loud are we going?", options: ["Quiet", "Lively", "Either"],
@@ -39,11 +41,15 @@ const TIE = 0.05;         // a little chance, so equal places take turns
 
 // ---------- Picking ----------
 
+// A solo "date with yourself" looks for quiet, cozy places. Every other plot uses the place's "vibe".
+const mainCharacter = (a) => solo(a) && a.vibe === "Date night";
+const fitsVibe = (p, a) => mainCharacter(a) ? p.noise.includes("Quiet") : p.vibe.includes(a.vibe);
+
 function score(place, a) {
   let points = 0;
   if (a.choice === "Surprise me" || place.choice === a.choice) points += POINTS.choice;
   if (place.who.includes(a.who)) points += POINTS.who;
-  if (place.vibe.includes(a.vibe)) points += POINTS.vibe;
+  if (fitsVibe(place, a)) points += POINTS.vibe;
   return points;
 }
 
@@ -73,7 +79,7 @@ function rank(a, on = today()) {
 // The second stop is a bar after dinner, or a café after breakfast or lunch.
 // It must be in the same area as the meal; vibe, company and neighbourhood add points.
 function barScore(bar, dinner, a) {
-  return (bar.vibe.includes(a.vibe) ? BAR_POINTS.vibe : 0)
+  return (fitsVibe(bar, a) ? BAR_POINTS.vibe : 0)
     + (bar.who.includes(a.who) ? BAR_POINTS.who : 0)
     + (bar.near && bar.near === dinner.near ? BAR_POINTS.near : 0);
 }
@@ -87,7 +93,7 @@ function rankBars(dinner, a, on = today()) {
 }
 
 const COMPANY = { Solo: "going solo", Group: "a group", Couple: "a couple" };
-const vibeWords = (a) => ({ "Date night": day(a) ? "a date" : "date night", "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out" })[a.vibe];
+const vibeWords = (a) => ({ "Date night": solo(a) ? `a main character ${day(a) ? "moment" : "night"}` : day(a) ? "a date" : "date night", "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out" })[a.vibe];
 const MOODS = { Rough: "a rough day", Great: "a great day", Celebrating: "celebrating", Unwinding: "unwinding", "Just hungry": "a quick hunger fix", Quiet: "keeping it quiet", Lively: "getting loud", Comfort: "comfort food", New: "trying something new" };
 const join = (w, last) => (w.length > 1 ? w.slice(0, -1).join(", ") + ` ${last} ` + w[w.length - 1] : w[0]);
 
@@ -102,14 +108,14 @@ function reason(place, a) {
   const hits = [], misses = [];
   if (a.choice !== "Surprise me") (place.choice === a.choice ? hits : misses).push(a.choice + " food");
   (place.who.includes(a.who) ? hits : misses).push(COMPANY[a.who]);
-  (place.vibe.includes(a.vibe) ? hits : misses).push(vibeWords(a));
+  (fitsVibe(place, a) ? hits : misses).push(vibeWords(a));
   if (!hits.length) return "Within your budget, but not a close match for your main answers." + moodReason(place, a);
   return `Fits ${join(hits, "and")}` + (misses.length ? `, but not matched for ${join(misses, "or")}.` : ", and your budget.") + moodReason(place, a);
 }
 
 function barReason(bar, dinner, a) {
   const hits = [];
-  if (bar.vibe.includes(a.vibe)) hits.push(vibeWords(a));
+  if (fitsVibe(bar, a)) hits.push(vibeWords(a));
   if (bar.who.includes(a.who)) hits.push(COMPANY[a.who]);
   const near = bar.near && bar.near === dinner.near ? ` Both stops are around ${bar.near}.` : "";
   return (hits.length ? `Good for ${join(hits, "and")}.` : `In ${bar.location}, though not a close match for your main answers.`) + near + moodReason(bar, a);
@@ -164,7 +170,7 @@ function drawGlass() {
   const done = QUESTIONS.filter((q) => q.key in answers);
   const finished = step === QUESTIONS.length;
   const added = done.length > lastCount;
-  $("glass").innerHTML = glassSvg(done.map((q) => ({ key: q.key, value: answers[q.key], text: q.key === "budget" ? SIGNS[answers.budget] : TAGS[answers[q.key]] ?? q.say(answers)[q.options.indexOf(answers[q.key])].slice(-1)[0] })), added);
+  $("glass").innerHTML = glassSvg(done.map((q) => ({ key: q.key, value: answers[q.key], text: q.key === "budget" ? SIGNS[answers.budget] : q.key === "vibe" && mainCharacter(answers) ? "Main character" : TAGS[answers[q.key]] ?? q.say(answers)[q.options.indexOf(answers[q.key])].slice(-1)[0] })), added);
   document.body.classList.toggle("done", finished);
   document.body.classList.toggle("fresh-plan", finished && added);
   lastCount = done.length;

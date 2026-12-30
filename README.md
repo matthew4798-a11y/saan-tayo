@@ -16,6 +16,9 @@ in Manila and can be changed at the top of the page.
 - `pictures.js` draws the picture beside each name (tap it to take a bite) and its craving line, or shows a real photo if a place has one.
 - `chat.js` holds the group chat's jokes, the titles and Halo's fortunes. Edit the lines freely.
 - `fun.js` holds the sprinkles, tap sounds (always on), vibration and other small animations.
+- `map-jokes.js` holds what each city on the map says. A city with `site` can be picked; one with `near` suggests a neighbour.
+- `map.js` draws the Metro Manila map for the first question. `shapes.js` holds the city outlines, simplified from
+  [philippines-json-maps](https://github.com/faeldon/philippines-json-maps) (MIT License).
 - `style.css` holds the look.
 
 Before sharing it publicly: check opening hours, confirm the burger branches

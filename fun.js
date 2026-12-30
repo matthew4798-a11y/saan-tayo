@@ -24,7 +24,7 @@ function flyToGlass(button) {
   const pill = document.createElement("span");
   pill.className = "flying";
   pill.setAttribute("aria-hidden", "true");
-  pill.textContent = button.firstChild.textContent;
+  pill.textContent = button.dataset.fly || button.firstChild.textContent;
   pill.style.cssText = `left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px`;
   document.body.append(pill);
   const dx = to.left + to.width / 2 - from.left - from.width / 2, dy = to.top + to.height * 0.35 - from.top - from.height / 2;

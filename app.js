@@ -324,6 +324,9 @@ function sprinkle() {
   setTimeout(() => box.remove(), 3200);
 }
 
+// The first question is a map, unless someone asks for the plain list.
+const mapping = () => step === 0 && !metro.list;
+
 let lastCount = 0;
 function drawGlass() {
   const done = QUESTIONS.filter((q) => q.key in answers);
@@ -340,11 +343,14 @@ function drawGlass() {
   document.body.classList.toggle("rolling", reveal === "roll");
   document.body.classList.toggle("asking", step < QUESTIONS.length);
   document.body.classList.toggle("mixing", reveal === "mix");
+  document.body.classList.toggle("mapping", mapping());
   lastCount = done.length;
 }
 
 const CRAVE = { Filipino: "rice", Japanese: "sushi", "Other Asian": "noodles", Western: "burger", "Surprise me": "pizza" };
 function drawQuestion() {
+  $("after").innerHTML = "";
+  if (mapping()) return metro.draw();
   const q = QUESTIONS[step];
   const ask = q.ask(answers), say = q.say(answers);
   $("panel").innerHTML = `
@@ -355,6 +361,7 @@ function drawQuestion() {
       <button style="--i:${i}" data-choose="${i}" aria-pressed="${answers[q.key] === o}">${esc(say[i][0])}${say[i][1] ? `<small>${esc(say[i][1])}</small>` : ""}${q.key === "choice" ? `<svg viewBox="12 14 76 76" aria-hidden="true">${ART[CRAVE[o]]}</svg>` : ""}</button>`).join("")}
     </div>
     <div class="under">${step ? `<button class="quiet" data-do="back">Back</button>` : ""}
+    ${q.key === "location" ? `<button class="quiet" data-do="map">Show me the map</button>` : ""}
     ${q.topping ? `<button class="quiet" data-do="skip">Skip to my plan</button>` : ""}</div>`;
   $("after").innerHTML = "";
 }
@@ -492,6 +499,8 @@ document.querySelector("main").addEventListener("click", (e) => {
   if (!b) return;
   const act = b.dataset.do;
   if (act === "bite") return bite(b);
+  if (b.dataset.near) return metro.open(b.dataset.near);
+  if (act === "list" || act === "map") { metro.list = act === "list"; return draw(); }
   if (b.dataset.meal) {
     if (b.dataset.meal === answers.meal) return;
     answers.meal = b.dataset.meal;

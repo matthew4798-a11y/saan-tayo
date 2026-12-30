@@ -24,6 +24,7 @@ const REPLIES = {
     "Quezon City": [["tito", "QC! Tambayan namin noong college."], ["ate", "QC food trip? In."]],
     "San Juan": [["tita", "Greenhills! Dadaan tayo sa tiangge."], ["ate", "San Juan. Small city, big gutom."]],
     Manila: [["tito", "Maynila! Doon kami nag-date ng Tita mo."], ["bunso", "Manila, but make it cinematic."]],
+    Pasay: [["tito", "Pasay! Seaside, sunset, tapos kain."], ["bunso", "MOA? Mawawala na naman tayo sa loob."]],
     "Parañaque": [["tito", "BF Homes! Sana may parking."], ["ate", "Parañaque food crawl? G."]],
     "Las Piñas": [["tita", "Las Piñas! Malapit lang… sa mga taga-Las Piñas."], ["bunso", "South side, represent."]],
     Anywhere: [["tita", "Kahit saan daw. Narinig ko na 'yan."], ["bunso", "\"Kahit saan\" is crazy work."]],

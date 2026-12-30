@@ -31,7 +31,7 @@ const ART = {
 
 // The first matching word wins, so the more specific ones come first.
 const ART_FOR = [
-  [/burger/i, "burger"], [/pizza/i, "pizza"], [/yakitori/i, "skewer"], [/brunch|breakfast/i, "brunch"], [/ramen|noodle|pancit|taiwanese|vietnamese/i, "noodles"], [/mexican/i, "taco"],
+  [/burger/i, "burger"], [/korean barbecue/i, "steak"], [/pizza/i, "pizza"], [/yakitori/i, "skewer"], [/brunch|breakfast/i, "brunch"], [/ramen|noodle|pancit|taiwanese|vietnamese/i, "noodles"], [/mexican/i, "taco"],
   [/barbecue|grills|middle eastern|ilocano|mindanao/i, "skewer"], [/steak|meats/i, "steak"], [/japanese curry/i, "curry"], [/japanese/i, "sushi"],
   [/indian|thai/i, "curry"], [/spanish|basque/i, "pan"], [/italian/i, "pasta"], [/chinese|cantonese|^asian$/i, "dimsum"],
   [/tasting|contemporary|creative|modern|european|french|bistro|international/i, "plate"], [/filipino/i, "rice"], [/asian/i, "dimsum"],

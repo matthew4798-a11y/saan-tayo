@@ -21,6 +21,9 @@ in Manila and can be changed at the top of the page.
   [philippines-json-maps](https://github.com/faeldon/philippines-json-maps) (MIT License).
 - `style.css` holds the look.
 
+Browsers keep old files for about 10 minutes. After any change, raise the `?v=` number on every line of
+`index.html` that has one, so visitors never get a mix of old and new files.
+
 Before sharing it publicly: check opening hours, confirm the burger branches
 are still open, and correct the peso ranges and the "who", "vibe",
 "noise", "mood" and "food" guesses, and confirm lunch hours.

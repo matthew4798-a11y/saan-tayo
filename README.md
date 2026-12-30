@@ -10,7 +10,7 @@ area: a bar after dinner, or a café after breakfast or lunch.
 - `places.js` holds every restaurant, café and bar. Edit it to add or correct a place.
 - `learn.js` learns from taps on this device and re-orders places that match equally well.
 - `app.js` holds the questions, the matching rules and the screens.
-- `glass.js` draws the halo-halo glass.
+- `glass.js` draws the halo-halo glass, including the mixing before the plan is revealed.
 - `pictures.js` draws the picture beside each name, or shows a real photo if a place has one.
 - `style.css` holds the look.
 

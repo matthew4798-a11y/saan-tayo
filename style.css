@@ -35,7 +35,7 @@ button, .map {
   font: 900 17px/1.2 Nunito, system-ui, sans-serif; text-decoration: none; color: var(--ink); background: #fff; border: 0; border-radius: 99px;
 }
 button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--deep); outline-offset: 2px; box-shadow: 0 0 0 6px #fff; }
-@media (hover: hover) { button:hover, .map:hover { background: var(--flan); } }
+@media (hover: hover) { button:hover, .map:hover { background: var(--flan); color: var(--ink); } }
 .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .choices button { flex-direction: column; min-height: 56px; min-width: 104px; padding: 8px 24px; font-size: 20px; }
 .choices button[aria-pressed="true"] { background: var(--flan); }
@@ -68,6 +68,27 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .act { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; }
 .route { width: 100%; min-height: 56px; text-align: center; background: var(--flan); font-size: 18px; }
 @media (hover: hover) { .route:hover { background: #fff; } }
+/* The big reveal */
+body { transition: background .5s; }
+.stir { transform-origin: 50% 90%; animation: stir .7s ease-in-out; }
+@keyframes stir { 15% { transform: rotate(-9deg); } 35% { transform: rotate(9deg); } 55% { transform: rotate(-7deg); } 75% { transform: rotate(5deg); } }
+.mix { background: var(--ube); color: #fff; min-height: 64px; padding: 12px 34px; font-size: 22px; }
+.rolling { background: var(--deep); color: #fff; }
+.rolling #glass { background: radial-gradient(closest-side, #ffe27a55, transparent); }
+.rolling .stir { animation: stir .7s ease-in-out infinite; }
+.rolling #glass text { fill: #fff; }
+.reel { min-height: 2.300em; display: grid; place-items: center; text-align: center; font: 400 clamp(30px, 8.500vw, 44px)/1.1 "Titan One", system-ui, sans-serif; color: var(--flan); overflow-wrap: anywhere; }
+.fresh-plan .dinner h3 { animation: land .7s .3s cubic-bezier(.2, 1.7, .4, 1) backwards; transform-origin: 0 50%; }
+.fresh-plan .dinner .pic { animation: land .6s .55s cubic-bezier(.2, 1.7, .4, 1) backwards; }
+@keyframes land { from { transform: scale(0); } }
+.ice { background: linear-gradient(135deg, #e9f8ff 0 32%, #cdebf9 32% 58%, #f5fcff 58% 78%, #bfe3f5 78%); color: var(--ink); border-radius: 26px; padding: 20px 22px 22px; }
+.ice .when { color: var(--ink); }
+.crack { margin-top: 14px; background: var(--ube); color: #fff; }
+.cracked { animation: thaw .6s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes thaw { from { transform: scale(.8) rotate(-2deg); opacity: 0; } }
+.sprinkles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+.sprinkles i { position: absolute; top: -20px; width: 9px; height: 18px; border-radius: 9px; animation: fall 2s ease-in forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(var(--turn)); } }
 .note { background: var(--deep); border-radius: 20px; padding: 14px 18px; margin-bottom: 24px; }
 .note button { margin-top: 10px; }
 

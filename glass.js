@@ -21,22 +21,25 @@ const TOPPINGS = {
   food: { y: 208, art: `<path d="M182 40V2" stroke="#3a1766" stroke-width="4" stroke-linecap="round"/><path d="M184 2l26 9-26 10z" fill="#fff"/>` },
 };
 
-// answers: { key, value, text } for each answer so far, in order. fresh: true drops the newest one in.
-function glassSvg(answers, fresh) {
+// What the glass looks like as it gets mixed: 0 is not yet, 3 is fully blended.
+const BLEND = `<path d="M103 124h94l7-34q-54-28-108 0z" fill="#c9a6ee"/><path d="M102 120h96l-18 108h-60z" fill="#b58be0"/><g fill="none" stroke-width="9" stroke-linecap="round"><path d="M112 118q36-20 74 2" stroke="#ff9fb2"/><path d="M114 142q30 22 70-4" stroke="#fff"/><path d="M120 164q34-20 58 4" stroke="#ffc42e"/><path d="M122 188q26 18 54-4" stroke="#8be3a8"/><path d="M128 210q22-12 44 2" stroke="#c04a5d"/></g>`;
+
+// mix: -1 when nobody is mixing. answers: { key, value, text } for each answer so far, in order. fresh: true drops the newest one in.
+function glassSvg(answers, fresh, mix = -1) {
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const newest = fresh && answers.length ? answers[answers.length - 1].key : "";
   const part = (a, art) => `<g${a.key === newest ? ' class="fresh"' : ""}>${art}</g>`;
   const of = (set) => answers.filter((a) => a.key in set);
   const meal = answers.find((a) => a.key === "meal");
   const said = answers.map((a) => a.text).filter(Boolean);
-  return `<svg viewBox="-50 -10 400 272" role="img" aria-label="${said.length ? "Your answers so far: " + esc(said.join(", ")) : "An empty halo-halo glass"}">
+  return `<svg${mix > 0 ? ` class="stir"` : ""} viewBox="-50 -10 400 272" role="img" aria-label="${said.length ? "Your answers so far: " + esc(said.join(", ")) : "An empty halo-halo glass"}">
     ${meal ? part(meal, SKY[meal.value]) + `<text x="18" y="104" text-anchor="middle">${esc(meal.value)}</text>` : ""}
     <path d="M94 84h112l-24 144h-64z" fill="#ffd3dc"/>
     ${of(TOPPINGS).filter((a) => a.key === "noise").map((a) => part(a, TOPPINGS.noise.art)).join("")}
     ${of(LAYERS).map((a) => part(a, LAYERS[a.key].art)).join("")}
+    ${mix > 0 ? `<g opacity="${[0, 0.45, 0.8, 1][mix]}">${BLEND}</g>` : ""}
     ${of(TOPPINGS).filter((a) => a.key !== "noise").map((a) => part(a, TOPPINGS[a.key].art)).join("")}
     <path d="M92 84l26 144h64l26-144" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M142 228h16v18h28v12h-72v-12h28z" fill="#fff"/>
-    ${of(LAYERS).map((a) => `<text x="${a.key === "vibe" ? 222 : 219}" y="${LAYERS[a.key].y}">${esc(a.text)}</text>`).join("")}
-    ${of(TOPPINGS).map((a) => `<text x="78" y="${TOPPINGS[a.key].y}" text-anchor="end">${esc(a.text)}</text>`).join("")}</svg>`;
+    ${mix > 0 ? "" : of(LAYERS).map((a) => `<text x="${a.key === "vibe" ? 222 : 219}" y="${LAYERS[a.key].y}">${esc(a.text)}</text>`).join("") + of(TOPPINGS).map((a) => `<text x="78" y="${TOPPINGS[a.key].y}" text-anchor="end">${esc(a.text)}</text>`).join("")}</svg>`;
 }

@@ -2,7 +2,7 @@
 // the big words, then the plain meaning. Change the wording freely, but keep "options" as it is.
 // The ones marked "topping" are optional: people can skip them and go straight to the plan.
 const day = (a) => a.meal !== "Dinner";
-// Someone going solo sees "Main character" in place of "Date night".
+// Someone going solo sees "Main character" in place of "Date night". Couples get a fourth plot, "Kilig night".
 const solo = (a) => a.who === "Solo";
 const QUESTIONS = [
   { key: "meal", label: "Meal", ask: () => "What are we feeding you?", options: ["Breakfast", "Lunch", "Dinner"],
@@ -15,8 +15,9 @@ const QUESTIONS = [
     say: () => [["Just me", "Solo"], ["The barkada", "Group"], ["Me and my person", "Couple"]] },
   { key: "choice", label: "Cuisine", ask: () => "What is your tummy asking for?", options: ["Filipino", "Japanese", "Other Asian", "Western", "Surprise me"],
     say: () => [["Filipino"], ["Japanese"], ["Other Asian"], ["Western"], ["Ikaw bahala", "Surprise me"]] },
-  { key: "vibe", label: "Vibe", ask: () => "So what's the plot?", options: ["Date night", "Client meeting", "Night out"],
-    say: (a) => [solo(a) ? [day(a) ? "Main character moment" : "Main character night", "A date with yourself"] : ["Kilig", day(a) ? "A date" : "Date night"], ["Best behavior", "Client meeting"], day(a) ? ["Good chika", "A fun hangout"] : ["Walang uwian", "Night out"]] },
+  { key: "vibe", label: "Vibe", ask: () => "So what's the plot?", options: ["Date night", "Client meeting", "Night out", "Kilig night"],
+    say: (a) => [solo(a) ? [day(a) ? "Main character moment" : "Main character night", "A date with yourself"] : ["Holding hands", day(a) ? "A date" : "Date night"], ["Best behavior", "Client meeting"], day(a) ? ["Good chika", "A fun hangout"] : ["Walang uwian", "Night out"],
+      a.who === "Couple" && [day(a) ? "Kilig date" : "Kilig night", "Butterflies for two"]] },
   { key: "day", label: "Your day", topping: true, ask: (a) => (a.meal === "Breakfast" ? "How did you wake up?" : "How's your day, really?"), options: ["Rough", "Okay", "Great"],
     say: () => [["Don't ask", "Rough"], ["Keri lang", "Okay"], ["Nailed it", "Great"]] },
   { key: "mood", label: "Occasion", topping: true, ask: () => "What are we eating for?", options: ["Celebrating", "Unwinding", "Just hungry"],
@@ -43,7 +44,9 @@ const TIE = 0.05;         // a little chance, so equal places take turns
 
 // A solo "date with yourself" looks for quiet, cozy places. Every other plot uses the place's "vibe".
 const mainCharacter = (a) => solo(a) && a.vibe === "Date night";
-const fitsVibe = (p, a) => mainCharacter(a) ? p.noise.includes("Quiet") : p.vibe.includes(a.vibe);
+const fitsVibe = (p, a) => mainCharacter(a) ? p.noise.includes("Quiet")
+  : a.vibe === "Kilig night" ? p.vibe.includes("Date night") && p.noise.includes("Quiet") // a date place that is also cozy
+  : p.vibe.includes(a.vibe);
 
 function score(place, a) {
   let points = 0;
@@ -93,7 +96,7 @@ function rankBars(dinner, a, on = today()) {
 }
 
 const COMPANY = { Solo: "going solo", Group: "a group", Couple: "a couple" };
-const vibeWords = (a) => ({ "Date night": solo(a) ? `a main character ${day(a) ? "moment" : "night"}` : day(a) ? "a date" : "date night", "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out" })[a.vibe];
+const vibeWords = (a) => ({ "Date night": solo(a) ? `a main character ${day(a) ? "moment" : "night"}` : day(a) ? "a date" : "date night", "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out", "Kilig night": day(a) ? "a kilig date" : "a kilig night" })[a.vibe];
 const MOODS = { Rough: "a rough day", Great: "a great day", Celebrating: "celebrating", Unwinding: "unwinding", "Just hungry": "a quick hunger fix", Quiet: "keeping it quiet", Lively: "getting loud", Comfort: "comfort food", New: "trying something new" };
 const join = (w, last) => (w.length > 1 ? w.slice(0, -1).join(", ") + ` ${last} ` + w[w.length - 1] : w[0]);
 
@@ -165,14 +168,84 @@ function widen() {
   widened = true;
 }
 
+// ---------- The big reveal ----------
+// "mix": tap to mix the glass. "roll": names flash by and slow down. "sealed": the meal is out,
+// the second stop is still in ice. "": everything is open. answers.seen is set once it has played,
+// so changing an answer later goes straight to the new plan.
+let reveal = "";
+let mixes = 0;
+let landed = false; // true for the one drawing in which the meal's name lands
+let cracked = false; // the same for the second stop
+let reel = 0;
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const opener = () => ({ Breakfast: "Breakfast is at…", Lunch: "Lunch is at…", Dinner: "Tonight, you're eating at…" })[answers.meal];
+
+function toPlan() {
+  findPlaces();
+  reveal = answers.seen ? "" : "mix";
+  mixes = 0;
+}
+function drawMix() {
+  const n = ranked.length;
+  const lines = [
+    n > 1 ? `${n} places are in the running.` : "We have a match.",
+    n > 3 ? "Ooh, we're down to 3." : "Ooh, it's coming together.",
+    "We have a winner. One more!",
+  ];
+  $("panel").innerHTML = `
+    <h2 tabindex="-1">${mixes ? ["", "Halo pa!", "Last na!"][mixes] : "Haluin mo na!"}</h2>
+    <p class="lead">${lines[mixes]}</p>
+    <div class="choices"><button class="mix" data-do="mix">${["Mix my halo-halo", "Mix it again", "Mix and reveal"][mixes]}</button></div>
+    <div class="under"><button class="quiet" data-do="peek">Just show me</button></div>`;
+  $("after").innerHTML = "";
+}
+function drawRoll() {
+  $("panel").innerHTML = `<h2 tabindex="-1">${opener()}</h2><p class="reel" id="reel" aria-hidden="true">…</p>
+    <div class="under"><button class="quiet" data-do="peek">Just show me</button></div>`;
+  $("after").innerHTML = "";
+}
+// The names that flash by are real runners-up. The winner is kept for the end.
+function roll() {
+  const names = ranked.filter((p, i) => i !== first).slice(0, 14).map((p) => p.name);
+  const waits = calm() ? [900] : [80, 80, 80, 80, 90, 100, 110, 130, 160, 200, 260, 340, 460, 700];
+  let i = 0;
+  clearTimeout(reel);
+  (function next() {
+    if (i === waits.length) return land();
+    if (names.length > 1 && !calm()) $("reel").textContent = i === waits.length - 1 ? "…" : names[i % names.length];
+    reel = setTimeout(next, waits[i++]);
+  })();
+}
+function land() {
+  clearTimeout(reel);
+  answers.seen = true;
+  reveal = bars.length ? "sealed" : "";
+  landed = true;
+  save();
+  draw();
+  landed = false;
+  sprinkle();
+}
+function sprinkle() {
+  if (calm()) return;
+  const box = document.createElement("div");
+  box.className = "sprinkles";
+  box.setAttribute("aria-hidden", "true");
+  const colors = ["#ffe27a", "#ff9fb2", "#8be3a8", "#ffffff", "#ff7a4d"];
+  box.innerHTML = Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${colors[i % 5]};animation-delay:${Math.random() * 0.5}s;animation-duration:${1.4 + Math.random()}s;--turn:${Math.random() * 900 - 450}deg"></i>`).join("");
+  document.body.append(box);
+  setTimeout(() => box.remove(), 3200);
+}
+
 let lastCount = 0;
 function drawGlass() {
   const done = QUESTIONS.filter((q) => q.key in answers);
-  const finished = step === QUESTIONS.length;
+  const finished = step === QUESTIONS.length && reveal !== "mix" && reveal !== "roll";
   const added = done.length > lastCount;
-  $("glass").innerHTML = glassSvg(done.map((q) => ({ key: q.key, value: answers[q.key], text: q.key === "budget" ? SIGNS[answers.budget] : q.key === "vibe" && mainCharacter(answers) ? "Main character" : TAGS[answers[q.key]] ?? q.say(answers)[q.options.indexOf(answers[q.key])].slice(-1)[0] })), added);
+  $("glass").innerHTML = glassSvg(done.map((q) => ({ key: q.key, value: answers[q.key], text: q.key === "budget" ? SIGNS[answers.budget] : q.key === "vibe" && mainCharacter(answers) ? "Main character" : answers[q.key] === "Kilig night" ? (day(answers) ? "Kilig date" : "Kilig night") : TAGS[answers[q.key]] ?? q.say(answers)[q.options.indexOf(answers[q.key])].slice(-1)[0] })), added, reveal === "mix" ? mixes : reveal === "roll" ? 3 : -1);
   document.body.classList.toggle("done", finished);
-  document.body.classList.toggle("fresh-plan", finished && added);
+  document.body.classList.toggle("fresh-plan", finished && landed);
+  document.body.classList.toggle("rolling", reveal === "roll");
   lastCount = done.length;
 }
 
@@ -182,7 +255,7 @@ function drawQuestion() {
   $("panel").innerHTML = `
     ${step === MAIN ? `<p class="lead">Your glass is full. Toppings?</p>` : ""}
     <h2 tabindex="-1" aria-label="Question ${step + 1} of ${QUESTIONS.length}. ${esc(ask)}">${esc(ask)}</h2>
-    <div class="choices">${q.options.map((o, i) => `
+    <div class="choices">${q.options.map((o, i) => !say[i] ? "" : `
       <button data-choose="${i}" aria-pressed="${answers[q.key] === o}">${esc(say[i][0])}${say[i][1] ? `<small>${esc(say[i][1])}</small>` : ""}</button>`).join("")}
     </div>
     <div class="under">${step ? `<button class="quiet" data-do="back">Back</button>` : ""}
@@ -218,7 +291,11 @@ function drawResult() {
         <div class="act"><a class="map" data-like="dinner" href="${esc(mapLink(top))}" target="_blank" rel="noopener" aria-label="Map of ${esc(top.name)}">Map</a>
         ${ranked.length > 1 ? `<button class="quiet" data-do="again">Another restaurant</button>` : ""}</div>
       </li>
-      ${bar ? `<li class="stop bar">${picture(bar, true)}
+      ${bar && reveal === "sealed" ? `<li class="stop ice">
+        <p class="when">${times[1]}</p>
+        <h3>Stop two is on ice</h3>
+        <p>Hint: ${esc(bar.style || bar.cuisine)}${bar.near && bar.near === top.near ? ", in the same neighborhood" : ""}.</p>
+        <button class="crack" data-do="crack">Crack the ice</button></li>` : bar ? `<li class="stop bar${cracked ? " cracked" : ""}">${picture(bar, true)}
         <p class="when">${times[1]}</p>
         <h3>${esc(bar.name)}</h3>
         <p class="facts">${esc(bar.location)}, ${esc(bar.style || bar.cuisine)}</p>${extra(bar)}
@@ -227,8 +304,8 @@ function drawResult() {
         ${bars.length > 1 ? `<button class="quiet" data-do="bar">Another ${second}</button>` : ""}</div>
       </li>` : ""}
     </ol>
-    ${bar ? `<a class="map route" data-like="both" href="${esc(routeLink(top, bar))}" target="_blank" rel="noopener">Directions from ${meal} to the ${second}</a>` : ""}`;
-  $("after").innerHTML = `
+    ${bar && reveal !== "sealed" ? `<a class="map route" data-like="both" href="${esc(routeLink(top, bar))}" target="_blank" rel="noopener">Directions from ${meal} to the ${second}</a>` : ""}`;
+  $("after").innerHTML = reveal === "sealed" ? "" : `
     ${backups.length ? `<details class="more"><summary>${answers.meal} full? See ${backups.length === 1 ? "a backup" : "two backups"}</summary><div class="backups">${backups.map((p) => `
       <article class="backup"><h3>${esc(p.name)}</h3><p class="facts">${facts(p)}</p>${extra(p)}${unsure(p)}<p>${esc(reason(p, answers))}</p>
       <button data-use="${ranked.indexOf(p)}" aria-label="Use ${esc(p.name)} for ${meal}">Use this one</button></article>`).join("")}</div></details>` : ""}
@@ -239,7 +316,8 @@ function drawResult() {
 
 function draw(focus = true) {
   drawGlass();
-  step < QUESTIONS.length ? drawQuestion() : drawResult();
+  if (step < QUESTIONS.length) drawQuestion();
+  else ({ mix: drawMix, roll: drawRoll })[reveal] ? ({ mix: drawMix, roll: drawRoll })[reveal]() : drawResult();
   if (focus) {
     $("panel").querySelector("h2").focus({ preventScroll: true });
     scrollTo(0, 0);
@@ -276,11 +354,18 @@ document.querySelector("main").addEventListener("click", (e) => {
   if (b.dataset.choose) {
     const q = QUESTIONS[step];
     answers[q.key] = q.options[b.dataset.choose];
+    if (answers.vibe === "Kilig night" && answers.who !== "Couple") answers.vibe = "Date night";
     step = nextOpen();
-    if (step === QUESTIONS.length) findPlaces();
+    if (step === QUESTIONS.length) toPlan();
   } else if (b.dataset.go) step = +b.dataset.go;
   else if (act === "back") { step -= 1; }
-  else if (act === "skip") { answers.skip = true; step = QUESTIONS.length; findPlaces(); }
+  else if (act === "skip") { answers.skip = true; step = QUESTIONS.length; toPlan(); }
+  else if (act === "mix") {
+    mixes += 1;
+    if (mixes === 3) { reveal = "roll"; save(); draw(); roll(); return; }
+  }
+  else if (act === "peek") { clearTimeout(reel); answers.seen = true; reveal = ""; }
+  else if (act === "crack") { reveal = ""; cracked = true; }
   else if (b.dataset.use) { teach(ranked[+b.dataset.use], ranked[first]); first = +b.dataset.use; findBars(); }
   else if (act === "again") {
     const next = (first + 1) % ranked.length;
@@ -295,12 +380,14 @@ document.querySelector("main").addEventListener("click", (e) => {
   else if (act === "forget") forgetTaste();
   else if (act === "widen") { const now = ranked[first]; widen(); first = ranked.indexOf(now); }
   else if (act === "raise") { answers.budget += 1; findPlaces(); }
-  else if (act === "restart") { answers = {}; step = 0; }
+  else if (act === "restart") { answers = {}; step = 0; reveal = ""; }
   save();
-  draw(act !== "bar" && act !== "widen" && act !== "forget");
+  draw(!["bar", "widen", "forget", "crack", "mix"].includes(act));
+  if (act === "mix") document.querySelector(".mix").focus({ preventScroll: true });
+  if (act === "crack") { cracked = false; sprinkle(); document.querySelector(".bar h3").scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }); }
 });
 
 $("count").textContent = `${RESTAURANTS.length} restaurants and brunch spots, ${CAFES.length} coffee shops and ${BARS.length} bars`;
 step = nextOpen();
-if (step === QUESTIONS.length) findPlaces();
+if (step === QUESTIONS.length) toPlan();
 draw(false);

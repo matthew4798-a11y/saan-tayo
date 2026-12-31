@@ -6,7 +6,7 @@ const MEALS = ["Breakfast", "Lunch", "Dinner"];
 const manilaHour = () => +new Date().toLocaleString("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Manila" });
 const guessMeal = (hour = manilaHour()) => hour >= 4 && hour < 10 ? "Breakfast" : hour >= 10 && hour < 14 ? "Lunch" : "Dinner";
 const day = (a) => a.meal !== "Dinner";
-// Someone going solo sees "Main character" in place of "Date night". Couples get a fourth plot, "Kilig night".
+// Someone going solo sees "Main character" in place of "Date night". Couples get five date plots of their own.
 // Groups get only their own four: "Boys night out", "Titas of Manila", "College besties" and "Workmates". Clients get their own set. A plot left empty in "say" is not offered.
 const solo = (a) => a.who === "Solo";
 const QUESTIONS = [
@@ -14,15 +14,18 @@ const QUESTIONS = [
     say: () => [["Makati"], ["BGC"], ["Quezon City"], ["San Juan"], ["Manila", "The city"], ["Pasig"], ["Pasay"], ["Parañaque"], ["Las Piñas"], ["Alabang"], ["Kahit saan", "Anywhere"]] },
   { key: "who", label: "Who's going", ask: () => "Sino kasama?", options: ["Solo", "Group", "Couple", "Clients"],
     say: () => [["Just me", "Solo"], ["The barkada", "Group"], ["My person", "Couple"], ["Clients", "Strictly business"]] },
-  { key: "vibe", label: "Vibe", ask: () => "What's the plot?", options: ["Date night", "Client meeting", "Night out", "Kilig night", "Close the deal", "Boys night out", "Titas of Manila", "College besties", "Workmates"],
+  { key: "vibe", label: "Vibe", ask: () => "What's the plot?", options: ["Date night", "Client meeting", "Night out", "Close the deal", "Boys night out", "Titas of Manila", "College besties", "Workmates",
+      "Serious lovers", "Bumble date", "Husband and wife date", "Cute fling", "Time to put a label"],
     say: (a) => a.who === "Clients"
-      ? [null, ["Good impression", "Client meeting"], ["Loosen the tie", day(a) ? "A relaxed hangout" : "Night out"], null, ["Close the deal", "Quiet enough to talk"]]
+      ? [null, ["Good impression", "Client meeting"], ["Loosen the tie", day(a) ? "A relaxed hangout" : "Night out"], ["Close the deal", "Quiet enough to talk"]]
       : a.who === "Group"
-      ? [null, null, null, null, null, [day(a) ? "Boys day out" : "Boys night out", "Loud and hungry"], ["Titas of Manila", "Good food, better chismis"],
+      ? [null, null, null, null, [day(a) ? "Boys day out" : "Boys night out", "Loud and hungry"], ["Titas of Manila", "Good food, better chismis"],
         ["College besties", "Same old jokes"], ["Workmates", day(a) ? "Out of office, briefly" : "Clocked out, finally"]]
-      : [solo(a) ? [day(a) ? "Main character moment" : "Main character night", "A date with yourself"] : ["Holding hands", day(a) ? "A date" : "Date night"],
-        ["Best behavior", "Client meeting"], day(a) ? ["Good chika", "A fun hangout"] : ["Walang uwian", "Night out"],
-        a.who === "Couple" && [day(a) ? "Kilig date" : "Kilig night", "Butterflies for two"]] },
+      : a.who === "Couple"
+      ? [null, null, null, null, null, null, null, null, ["Serious lovers", "Go all out"], ["Bumble date", "First meet-up"],
+        ["Husband and wife date", "Comfy, just you two"], ["Cute fling", "Flirty and fun"], ["Time to put a label kinda date", "Quiet enough for The Talk"]]
+      : [[day(a) ? "Main character moment" : "Main character night", "A date with yourself"],
+        ["Best behavior", "Client meeting"], day(a) ? ["Good chika", "A fun hangout"] : ["Walang uwian", "Night out"]] },
   { key: "budget", label: "Budget", ask: () => "Kumusta wallet?", options: [1, 2, 3],
     say: () => [["Petsa de peligro", "₱ under ₱500 each"], ["Doing okay", "₱₱ ₱500 to ₱1,000 each"], ["Kaka-sweldo lang", "₱₱₱ over ₱1,000 each"]] },
   { key: "choice", label: "Cuisine", ask: () => "Ano'ng cravings?", options: ["Filipino", "Japanese", "Other Asian", "Western", "Surprise me"],
@@ -50,9 +53,17 @@ const TIE = 0.05;         // a little chance, so equal places take turns
 // ---------- Picking ----------
 
 // A solo "date with yourself" looks for quiet, cozy places. Every other plot uses the place's "vibe".
+// Every couple plot starts from date places, then looks for something of its own.
+const COUPLE_PLOTS = {
+  "Serious lovers": (p) => p.mood.includes("Celebrating") || (CAFES.includes(p) && p.noise.includes("Quiet")), // worth dressing up for
+  "Bumble date": (p) => p.noise.includes("Lively"),              // some noise to cover awkward silences
+  "Husband and wife date": (p) => p.mood.includes("Unwinding"),  // easygoing
+  "Cute fling": (p) => p.vibe.includes("Night out"),             // playful
+  "Time to put a label": (p) => p.noise.includes("Quiet"),       // easy to talk in
+};
 const mainCharacter = (a) => solo(a) && a.vibe === "Date night";
 const fitsVibe = (p, a) => mainCharacter(a) ? p.noise.includes("Quiet")
-  : a.vibe === "Kilig night" ? p.vibe.includes("Date night") && p.noise.includes("Quiet") // a date place that is also cozy
+  : COUPLE_PLOTS[a.vibe] ? p.vibe.includes("Date night") && COUPLE_PLOTS[a.vibe](p)
   : a.vibe === "Close the deal" ? p.vibe.includes("Client meeting") && p.noise.includes("Quiet")
   : a.vibe === "Boys night out" ? p.vibe.includes("Night out") && !p.vibe.includes("Date night")
   : a.vibe === "College besties" ? p.vibe.includes("Night out") && p.noise.includes("Lively") // fun and loud, dates or not
@@ -124,7 +135,7 @@ const MISSIONS = [
   "Pick the piece that feels like your first date.",
   "Choose one artwork and tell its whole backstory. Lying is allowed.",
 ];
-const onDate = (a) => a.who === "Couple" && ["Date night", "Kilig night"].includes(a.vibe);
+const onDate = (a) => a.who === "Couple" && a.vibe in COUPLE_PLOTS;
 const tooLate = (a, hour = manilaHour()) => hour >= Math.floor(QUEST_AT[a.meal]) + 1;
 function rankGalleries(meal, bar, a, on = today(), late = tooLate(a)) {
   const at = QUEST_AT[a.meal];
@@ -156,7 +167,7 @@ function drawQuest(meal) {
 }
 
 const COMPANY = { Solo: "going solo", Group: "a group", Couple: "a couple", Clients: "clients" };
-const vibeWords = (a) => ({ "Date night": solo(a) ? `a main character ${day(a) ? "moment" : "night"}` : day(a) ? "a date" : "date night", "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out", "Kilig night": day(a) ? "a kilig date" : "a kilig night", "Close the deal": "closing the deal", "Boys night out": day(a) ? "a boys day out" : "a boys night out", "Titas of Manila": "the Titas of Manila", "College besties": "college besties", "Workmates": "workmates" })[a.vibe];
+const vibeWords = (a) => ({ "Date night": `a main character ${day(a) ? "moment" : "night"}`, "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out", "Serious lovers": "serious lovers", "Bumble date": "a Bumble date", "Husband and wife date": "a husband and wife date", "Cute fling": "a cute fling", "Time to put a label": "putting a label on it", "Close the deal": "closing the deal", "Boys night out": day(a) ? "a boys day out" : "a boys night out", "Titas of Manila": "the Titas of Manila", "College besties": "college besties", "Workmates": "workmates" })[a.vibe];
 const join = (w, last) => (w.length > 1 ? w.slice(0, -1).join(", ") + ` ${last} ` + w[w.length - 1] : w[0]);
 
 function moodReason(p, a) {

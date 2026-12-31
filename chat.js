@@ -52,7 +52,11 @@ const REPLIES = {
     "Date night": [["ate", "Treat yourself. You earned it."]],
     "Client meeting": [["tito", "Firm handshake. Eye contact."]],
     "Night out": [["bunso", "Bawal KJ."]],
-    "Kilig night": [["bunso", "Kinikilig ako for you."], ["tita", "Ganyan din kami ng tito n'yo dati."]],
+    "Serious lovers": [["tita", "Ganyan din kami ng tito n'yo dati."], ["bunso", "Kinikilig ako for you."]],
+    "Bumble date": [["bunso", "Share your location, ha."], ["ate", "Kamukha ba niya 'yung photos?"]],
+    "Husband and wife date": [["tito", "Walang pag-uusapang bills. Subukan lang."], ["tita", "Sa wakas, may maghuhugas na iba."]],
+    "Cute fling": [["ate", "Fling lang daw. Okay."], ["tita", "Ano'ng fling? Kasal na 'yan."]],
+    "Time to put a label": [["bunso", "\"Ano ba tayo?\" Good luck."], ["ate", "Order muna bago mag-The Talk."]],
     "Close the deal": [["tito", "Dessert muna bago presyo."]],
     "Boys night out": [["tito", "Isang bote lang daw. Sure."]],
     "Titas of Manila": [["tita", "Finally, my people! May aircon ba?"]],
@@ -72,7 +76,7 @@ const FORTUNES = ["May magsasabing busog na siya. Oorder pa rin ng dessert.", "F
 
 // The title people earn: a word for the budget, then one for the plot.
 const TITLE_START = { 1: "Petsa de Peligro", 2: "Keri Lang", 3: "Galante" };
-const TITLE_END = { "Date night": "Lovebirds", "Client meeting": "Boss Mode", "Night out": "Walang Uwian Club", "Kilig night": "Kilig Couple", "Close the deal": "Deal Closer", "Boys night out": "Boys Club", "Titas of Manila": "Titas of Manila", "College besties": "Block Section", Workmates: "Overtime Club" };
+const TITLE_END = { "Date night": "Lovebirds", "Client meeting": "Boss Mode", "Night out": "Walang Uwian Club", "Serious lovers": "Endgame Couple", "Bumble date": "Swipe Rights", "Husband and wife date": "Mr. and Mrs.", "Cute fling": "Flirty Duo", "Time to put a label": "Ano Ba Tayo Club", "Close the deal": "Deal Closer", "Boys night out": "Boys Club", "Titas of Manila": "Titas of Manila", "College besties": "Block Section", Workmates: "Overtime Club" };
 
 const oneOf = (list) => list[Math.floor(Math.random() * list.length)];
 function chatLine([who, text], extra = "") {

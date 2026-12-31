@@ -45,7 +45,7 @@ const FACES = {
 };
 const FEELS = {
   1: "worried", 3: "rich", Couple: "love", Clients: "pro", "Surprise me": "wow",
-  "Date night": "love", "Kilig night": "love", "Client meeting": "pro", "Close the deal": "pro", "Night out": "cool", "Boys night out": "cool", "Titas of Manila": "posh", "College besties": "cool", Workmates: "pro",
+  "Date night": "love", "Serious lovers": "love", "Bumble date": "cool", "Husband and wife date": "love", "Cute fling": "love", "Time to put a label": "worried", "Client meeting": "pro", "Close the deal": "pro", "Night out": "cool", "Boys night out": "cool", "Titas of Manila": "posh", "College besties": "cool", Workmates: "pro",
   Rough: "sad", Great: "rich",
 };
 

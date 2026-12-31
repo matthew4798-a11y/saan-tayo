@@ -10,8 +10,8 @@ const day = (a) => a.meal !== "Dinner";
 // Groups get only their own four: "Boys night out", "Titas of Manila", "College besties" and "Workmates". Clients get their own set. A plot left empty in "say" is not offered.
 const solo = (a) => a.who === "Solo";
 const QUESTIONS = [
-  { key: "location", label: "Location", ask: () => "Saan tayo?", options: ["Makati", "BGC", "Quezon City", "San Juan", "Manila", "Pasay", "Parañaque", "Las Piñas", "Alabang", "Anywhere"],
-    say: () => [["Makati"], ["BGC"], ["Quezon City"], ["San Juan"], ["Manila", "The city"], ["Pasay"], ["Parañaque"], ["Las Piñas"], ["Alabang"], ["Kahit saan", "Anywhere"]] },
+  { key: "location", label: "Location", ask: () => "Saan tayo?", options: ["Makati", "BGC", "Quezon City", "San Juan", "Manila", "Pasig", "Pasay", "Parañaque", "Las Piñas", "Alabang", "Anywhere"],
+    say: () => [["Makati"], ["BGC"], ["Quezon City"], ["San Juan"], ["Manila", "The city"], ["Pasig"], ["Pasay"], ["Parañaque"], ["Las Piñas"], ["Alabang"], ["Kahit saan", "Anywhere"]] },
   { key: "who", label: "Who's going", ask: () => "Sino kasama?", options: ["Solo", "Group", "Couple", "Clients"],
     say: () => [["Just me", "Solo"], ["The barkada", "Group"], ["My person", "Couple"], ["Clients", "Strictly business"]] },
   { key: "vibe", label: "Vibe", ask: () => "What's the plot?", options: ["Date night", "Client meeting", "Night out", "Kilig night", "Close the deal", "Boys night out", "Titas of Manila", "College besties", "Workmates"],
@@ -188,7 +188,7 @@ const routeLink = (from, to) => `https://www.google.com/maps/dir/?api=1&origin=$
 
 // The link's words say honestly where it goes.
 const GUIDES = [[/instagram\.com/, "Instagram"], [/facebook\.com/, "Facebook"], [/guide\.michelin/, "Michelin page"], [/tatlerasia\.com\/dining\/food\//, "Tatler article"], [/tatlerasia\.com/, "Tatler page"], [/plateful\.ph/, "Plateful page"],
-  [/primer\.com|remyeats|thebeat|bistroedit|anotsopopularkid|theartling|filipinoart|spot\.ph|mb\.com|quezoncity\.gov|prosperna|overheremanila|wowmanila|wanderlog|freecityguides|restaurantguru|crownasia|dmcihomes|tribune|manilabarsandclubs|rooftopguide|whatsonmnl|frecelynne|zoytotheworld|ldltravel/, "Read about it"], [/molito\.com/, "Mall page"], [/opentable\.com/, "OpenTable page"]];
+  [/primer\.com|remyeats|thebeat|bistroedit|anotsopopularkid|theartling|filipinoart|spot\.ph|mb\.com|quezoncity\.gov|prosperna|overheremanila|wowmanila|wanderlog|freecityguides|restaurantguru|crownasia|dmcihomes|tribune|manilabarsandclubs|rooftopguide|whatsonmnl|frecelynne|booky\.ph|bluprint|zoytotheworld|ldltravel/, "Read about it"], [/molito\.com/, "Mall page"], [/recs\.ph/, "Recs page"], [/opentable\.com/, "OpenTable page"]];
 const linkTo = (p, like = "") => p.link ? `<a class="map"${like && ` data-like="${like}"`} href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="${esc(p.name)}: ${linkWord(p)}">${linkWord(p)}</a>` : "";
 const linkWord = (p) => (GUIDES.find(([re]) => re.test(p.link)) || [0, "Website"])[1];
 

@@ -15,7 +15,7 @@ const QUESTIONS = [
   { key: "who", label: "Who's going", ask: () => "Sino kasama?", options: ["Solo", "Group", "Couple", "Clients"],
     say: () => [["Just me", "Solo"], ["The barkada", "Group"], ["My person", "Couple"], ["Clients", "Strictly business"]] },
   { key: "vibe", label: "Vibe", ask: () => "What's the plot?", options: ["Date night", "Client meeting", "Night out", "Close the deal", "Boys night out", "Titas of Manila", "College besties", "Workmates",
-      "Serious lovers", "Bumble date", "Husband and wife date", "Cute fling", "Time to put a label"],
+      "Serious lovers", "Bumble date", "Husband and wife date", "Cute fling", "Time to put a label", "Just eat", "Meet new people"],
     say: (a) => a.who === "Clients"
       ? [null, ["Good impression", "Client meeting"], ["Loosen the tie", day(a) ? "A relaxed hangout" : "Night out"], ["Close the deal", "Quiet enough to talk"]]
       : a.who === "Group"
@@ -25,7 +25,8 @@ const QUESTIONS = [
       ? [null, null, null, null, null, null, null, null, ["Serious lovers", "Go all out"], ["Bumble date", "First meet-up"],
         ["Husband and wife date", "Comfy, just you two"], ["Cute fling", "Flirty and fun"], ["Time to put a label kinda date", "Quiet enough for The Talk"]]
       : [[day(a) ? "Main character moment" : "Main character night", "A date with yourself"],
-        ["Best behavior", "Client meeting"], day(a) ? ["Good chika", "A fun hangout"] : ["Walang uwian", "Night out"]] },
+        null, !day(a) && ["Walang uwian", "Night out"], null, null, null, null, null, null, null, null, null, null,
+        ["I just want to eat bruh", "No plot, just food"], ["Meet new people", "Somewhere lively"]] },
   { key: "budget", label: "Budget", ask: () => "Kumusta wallet?", options: [1, 2, 3],
     say: () => [["Petsa de peligro", "₱ under ₱500 each"], ["Doing okay", "₱₱ ₱500 to ₱1,000 each"], ["Kaka-sweldo lang", "₱₱₱ over ₱1,000 each"]] },
   { key: "choice", label: "Cuisine", ask: () => "Ano'ng cravings?", options: ["Filipino", "Japanese", "Other Asian", "Western", "Surprise me"],
@@ -64,6 +65,8 @@ const COUPLE_PLOTS = {
 const mainCharacter = (a) => solo(a) && a.vibe === "Date night";
 const fitsVibe = (p, a) => mainCharacter(a) ? p.noise.includes("Quiet")
   : COUPLE_PLOTS[a.vibe] ? p.vibe.includes("Date night") && COUPLE_PLOTS[a.vibe](p)
+  : a.vibe === "Just eat" ? p.mood.includes(RESTAURANTS.includes(p) ? "Just hungry" : "Unwinding") // no fuss, then somewhere easygoing
+  : a.vibe === "Meet new people" ? p.vibe.includes("Night out") && p.noise.includes("Lively")
   : a.vibe === "Close the deal" ? p.vibe.includes("Client meeting") && p.noise.includes("Quiet")
   : a.vibe === "Boys night out" ? p.vibe.includes("Night out") && !p.vibe.includes("Date night")
   : a.vibe === "College besties" ? p.vibe.includes("Night out") && p.noise.includes("Lively") // fun and loud, dates or not
@@ -167,7 +170,7 @@ function drawQuest(meal) {
 }
 
 const COMPANY = { Solo: "going solo", Group: "a group", Couple: "a couple", Clients: "clients" };
-const vibeWords = (a) => ({ "Date night": `a main character ${day(a) ? "moment" : "night"}`, "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out", "Serious lovers": "serious lovers", "Bumble date": "a Bumble date", "Husband and wife date": "a husband and wife date", "Cute fling": "a cute fling", "Time to put a label": "putting a label on it", "Close the deal": "closing the deal", "Boys night out": day(a) ? "a boys day out" : "a boys night out", "Titas of Manila": "the Titas of Manila", "College besties": "college besties", "Workmates": "workmates" })[a.vibe];
+const vibeWords = (a) => ({ "Date night": `a main character ${day(a) ? "moment" : "night"}`, "Client meeting": "a client meeting", "Night out": day(a) ? "a fun hangout" : "a night out", "Serious lovers": "serious lovers", "Bumble date": "a Bumble date", "Husband and wife date": "a husband and wife date", "Cute fling": "a cute fling", "Time to put a label": "putting a label on it", "Just eat": "just eating", "Meet new people": "meeting new people", "Close the deal": "closing the deal", "Boys night out": day(a) ? "a boys day out" : "a boys night out", "Titas of Manila": "the Titas of Manila", "College besties": "college besties", "Workmates": "workmates" })[a.vibe];
 const join = (w, last) => (w.length > 1 ? w.slice(0, -1).join(", ") + ` ${last} ` + w[w.length - 1] : w[0]);
 
 function moodReason(p, a) {
@@ -227,6 +230,11 @@ let widened = false; // true once we look outside the chosen location
 
 try { answers = JSON.parse(sessionStorage.getItem("answers")) || {}; } catch {}
 for (const q of QUESTIONS) if (!q.options.includes(answers[q.key]) || !q.say(answers)[q.options.indexOf(answers[q.key])]) delete answers[q.key];
+
+function dropPlot() {
+  const plot = QUESTIONS.find((x) => x.key === "vibe");
+  if (answers.vibe && !plot.say(answers)[plot.options.indexOf(answers.vibe)]) delete answers.vibe;
+}
 
 // The guess follows the clock until someone picks a meal or gets a plan.
 function setMeal() {
@@ -434,7 +442,7 @@ function drawResult() {
 }
 
 // The title people earn for their answers.
-const title = (a) => `${TITLE_START[a.budget]} ${solo(a) && a.vibe === "Date night" ? "Main Character" : day(a) && a.vibe === "Night out" ? "Chika Club" : TITLE_END[a.vibe]}`;
+const title = (a) => `${TITLE_START[a.budget]} ${solo(a) && a.vibe === "Date night" ? "Main Character" : day(a) && a.vibe === "Night out" ? "Chill Club" : TITLE_END[a.vibe]}`;
 
 // The plan as a message, for the phone's own share menu, or copied when there isn't one.
 function planText() {
@@ -517,6 +525,8 @@ document.querySelector("main").addEventListener("click", (e) => {
     answers.meal = b.dataset.meal;
     delete answers.guessed;
     said = oneOf(REPLIES.meal[answers.meal]);
+    dropPlot();
+    if (step > nextOpen()) step = nextOpen(); // "Walang uwian" is for dinner only, so ask again
     if (step === QUESTIONS.length) findPlaces();
     save();
     draw(false);
@@ -538,8 +548,7 @@ document.querySelector("main").addEventListener("click", (e) => {
     flyToGlass(b);
     buzz(12);
     // A plot that no longer suits the company gets asked again.
-    const plot = QUESTIONS.find((x) => x.key === "vibe");
-    if (answers.vibe && !plot.say(answers)[plot.options.indexOf(answers.vibe)]) delete answers.vibe;
+    dropPlot();
     step = nextOpen();
     if (step === QUESTIONS.length) toPlan();
   } else if (b.dataset.go) step = +b.dataset.go;

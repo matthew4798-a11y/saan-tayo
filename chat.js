@@ -53,6 +53,8 @@ const REPLIES = {
     "Client meeting": [["tito", "Firm handshake. Eye contact."]],
     "Night out": [["bunso", "Bawal KJ."]],
     "Serious lovers": [["tita", "Ganyan din kami ng tito n'yo dati."], ["bunso", "Kinikilig ako for you."]],
+    "Just eat": [["bunso", "Bruh. Same."], ["tito", "Finally, a simple request."]],
+    "Meet new people": [["tita", "Anak, may ipapakilala ako sa 'yo."], ["ate", "Extrovert era? Proud of you."]],
     "Bumble date": [["bunso", "Share your location, ha."], ["ate", "Kamukha ba niya 'yung photos?"]],
     "Husband and wife date": [["tito", "Walang pag-uusapang bills. Subukan lang."], ["tita", "Sa wakas, may maghuhugas na iba."]],
     "Cute fling": [["ate", "Fling lang daw. Okay."], ["tita", "Ano'ng fling? Kasal na 'yan."]],
@@ -76,7 +78,7 @@ const FORTUNES = ["May magsasabing busog na siya. Oorder pa rin ng dessert.", "F
 
 // The title people earn: a word for the budget, then one for the plot.
 const TITLE_START = { 1: "Petsa de Peligro", 2: "Keri Lang", 3: "Galante" };
-const TITLE_END = { "Date night": "Lovebirds", "Client meeting": "Boss Mode", "Night out": "Walang Uwian Club", "Serious lovers": "Endgame Couple", "Bumble date": "Swipe Rights", "Husband and wife date": "Mr. and Mrs.", "Cute fling": "Flirty Duo", "Time to put a label": "Ano Ba Tayo Club", "Close the deal": "Deal Closer", "Boys night out": "Boys Club", "Titas of Manila": "Titas of Manila", "College besties": "Block Section", Workmates: "Overtime Club" };
+const TITLE_END = { "Date night": "Lovebirds", "Client meeting": "Boss Mode", "Night out": "Walang Uwian Club", "Serious lovers": "Endgame Couple", "Just eat": "Kain Lang Bruh", "Meet new people": "Friendly Stranger", "Bumble date": "Swipe Rights", "Husband and wife date": "Mr. and Mrs.", "Cute fling": "Flirty Duo", "Time to put a label": "Ano Ba Tayo Club", "Close the deal": "Deal Closer", "Boys night out": "Boys Club", "Titas of Manila": "Titas of Manila", "College besties": "Block Section", Workmates: "Overtime Club" };
 
 const oneOf = (list) => list[Math.floor(Math.random() * list.length)];
 function chatLine([who, text], extra = "") {
